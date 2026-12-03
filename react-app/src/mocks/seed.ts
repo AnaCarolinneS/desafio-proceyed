@@ -152,18 +152,48 @@ export const seedProdutos: Produto[] = [
     estoque: 8,
   },
 ]
+const enderecoMaria = {
+  cep: '01000-000',
+  logradouro: 'Rua das Laranjeiras',
+  numero: '120',
+  complemento: 'Apto 31',
+  bairro: 'Centro',
+  cidade: 'São Paulo',
+  uf: 'SP',
+}
 
 export const seedClientes: Cliente[] = [
-  { id: 1, nome: 'Maria Exemplo', email: 'maria@exemplo.com', telefone: '(11) 90000-0001' },
-  { id: 2, nome: 'João Teste', email: 'joao@exemplo.com', telefone: '(21) 90000-0002' },
+  {
+    id: 1,
+    nome: 'Maria Exemplo',
+    email: 'maria@exemplo.com',
+    telefone: '(11) 90000-0001',
+    endereco: enderecoMaria,
+  },
+  {
+    id: 2,
+    nome: 'João Teste',
+    email: 'joao@exemplo.com',
+    telefone: '(21) 90000-0002',
+    endereco: {
+      cep: '20000-000',
+      logradouro: 'Avenida Atlântica Fictícia',
+      numero: '45',
+      bairro: 'Praia',
+      cidade: 'Rio de Janeiro',
+      uf: 'RJ',
+    },
+  },
 ]
 
-// Preco unitario deste pedido difere do catalogo atual de proposito: demonstra RN-007.
+// Precos unitarios diferem do catalogo atual de proposito: demonstra RN-007.
 export const seedPedidos: Pedido[] = [
   {
     id: 1,
     clienteId: 1,
     dataCriacao: '2026-11-20T19:42:00.000Z',
+    status: 'ENTREGUE',
+    enderecoEntrega: enderecoMaria,
     itens: [
       {
         produtoId: 4,
@@ -181,5 +211,22 @@ export const seedPedidos: Pedido[] = [
       },
     ],
     total: 78.0,
+  },
+  {
+    id: 2,
+    clienteId: 1,
+    dataCriacao: '2026-11-28T12:15:00.000Z',
+    status: 'CANCELADO',
+    enderecoEntrega: enderecoMaria,
+    itens: [
+      {
+        produtoId: 7,
+        nomeProduto: 'Massa ao pesto',
+        quantidade: 2,
+        precoUnitario: 47.9,
+        subtotal: 95.8,
+      },
+    ],
+    total: 95.8,
   },
 ]

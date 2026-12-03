@@ -13,11 +13,23 @@ export const produtoSchema = z.object({
 export const produtosSchema = z.array(produtoSchema)
 export type Produto = z.infer<typeof produtoSchema>
 
+export const enderecoSchema = z.object({
+  cep: z.string().regex(/^\d{5}-?\d{3}$/),
+  logradouro: z.string().min(1),
+  numero: z.string().min(1),
+  complemento: z.string().optional(),
+  bairro: z.string().min(1),
+  cidade: z.string().min(1),
+  uf: z.string().length(2),
+})
+export type Endereco = z.infer<typeof enderecoSchema>
+
 export const clienteSchema = z.object({
   id: z.number().int().positive(),
   nome: z.string().min(1),
   email: z.email(),
   telefone: z.string().min(1),
+  endereco: enderecoSchema,
 })
 export const clientesSchema = z.array(clienteSchema)
 export type Cliente = z.infer<typeof clienteSchema>
@@ -33,10 +45,22 @@ export const itemPedidoSchema = z.object({
   subtotal: z.number().nonnegative(),
 })
 
+export const statusPedidoSchema = z.enum([
+  'RECEBIDO',
+  'EM_PREPARO',
+  'SAIU_PARA_ENTREGA',
+  'ENTREGUE',
+  'CANCELADO',
+])
+export type StatusPedido = z.infer<typeof statusPedidoSchema>
+
 export const pedidoSchema = z.object({
   id: z.number().int().positive(),
   clienteId: z.number().int().positive(),
   dataCriacao: z.iso.datetime(),
+  status: statusPedidoSchema,
+  // Copia do endereco no momento da compra: editar o cliente depois nao altera pedidos antigos.
+  enderecoEntrega: enderecoSchema,
   itens: z.array(itemPedidoSchema).min(1),
   total: z.number().nonnegative(),
 })

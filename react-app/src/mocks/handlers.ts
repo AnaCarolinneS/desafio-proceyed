@@ -145,7 +145,8 @@ export const handlers = [
       )
     }
     const db = readDb()
-    if (!db.clientes.some((c) => c.id === body.data.clienteId)) {
+    const cliente = db.clientes.find((c) => c.id === body.data.clienteId)
+    if (!cliente) {
       return apiError(422, 'Unprocessable Entity', 'Cliente não encontrado.', request)
     }
 
@@ -186,6 +187,8 @@ export const handlers = [
       id: nextId(db.pedidos),
       clienteId: body.data.clienteId,
       dataCriacao: new Date().toISOString(),
+      status: 'RECEBIDO',
+      enderecoEntrega: structuredClone(cliente.endereco),
       itens,
       total: itens.reduce((sum, item) => sum + toCents(item.subtotal), 0) / 100,
     }
