@@ -1,13 +1,16 @@
 import type { Cliente, Pedido, Produto } from '../shared/api/schemas'
 
+// BASE_URL mantem as imagens funcionando se o app for publicado em subpasta.
+const imagem = (arquivo: string) => `${import.meta.env.BASE_URL}images/produtos/${arquivo}.webp`
+
 export const seedProdutos: Produto[] = [
   {
     id: 1,
-    nome: 'Bruschetta de tomate confit',
-    descricao: 'Pão de fermentação natural, tomate confit, manjericão e azeite.',
+    nome: 'Bruschetta de tomate',
+    descricao: 'Pão de fermentação natural tostado, tomate fresco, azeite e coentro.',
     preco: 24.9,
     categoria: 'Entradas',
-    imagemUrl: null,
+    imagemUrl: imagem('bruschetta'),
     disponivel: true,
     estoque: 30,
   },
@@ -24,20 +27,20 @@ export const seedProdutos: Produto[] = [
   {
     id: 3,
     nome: 'Salada da horta',
-    descricao: 'Folhas, rabanete, pepino, sementes tostadas e vinagrete de mel.',
+    descricao: 'Folhas verdes, beterraba, burrata, damasco, cebola roxa e castanhas caramelizadas.',
     preco: 27.5,
     categoria: 'Entradas',
-    imagemUrl: null,
+    imagemUrl: imagem('salada-horta'),
     disponivel: false,
     estoque: 0,
   },
   {
     id: 4,
     nome: 'Risoto de cogumelos',
-    descricao: 'Arbóreo, mix de cogumelos frescos e parmesão.',
+    descricao: 'Arbóreo, cogumelos salteados, parmesão e sálvia.',
     preco: 58.0,
     categoria: 'Pratos principais',
-    imagemUrl: null,
+    imagemUrl: imagem('risoto-cogumelos'),
     disponivel: true,
     estoque: 15,
   },

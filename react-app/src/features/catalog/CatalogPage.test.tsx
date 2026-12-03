@@ -1,0 +1,88 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { server } from '../../mocks/node'
+import { seedProdutos } from '../../mocks/seed'
+import { CatalogPage } from './CatalogPage'
+
+function renderCatalog(url = '/') {
+  const router = createMemoryRouter([{ path: '/', element: <CatalogPage /> }], {
+    initialEntries: [url],
+  })
+  render(<RouterProvider router={router} />)
+}
+
+const waitForCatalog = () => screen.findByRole('heading', { name: 'Risoto de cogumelos' })
+
+describe('CatalogPage', () => {
+  it('mostra o loading e depois os produtos', async () => {
+    renderCatalog()
+    expect(screen.getByText('Carregando cardápio…')).toBeInTheDocument()
+    await waitForCatalog()
+    expect(screen.getByText(`${seedProdutos.length} produtos`)).toBeInTheDocument()
+  })
+
+  it('marca indisponibilidade com texto, não só com cor', async () => {
+    renderCatalog()
+    await waitForCatalog()
+    const card = screen.getByRole('heading', { name: 'Salada da horta' }).closest('article')!
+    expect(within(card).getByText('Indisponível')).toBeInTheDocument()
+  })
+
+  it('busca por nome sem depender de acento', async () => {
+    renderCatalog()
+    await waitForCatalog()
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar no cardápio' }), 'agua')
+    expect(await screen.findByText('1 produto')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Água com gás' })).toBeInTheDocument()
+  })
+
+  it('filtra por categoria', async () => {
+    renderCatalog()
+    await waitForCatalog()
+    const chip = screen.getByRole('button', { name: 'Bebidas' })
+    await userEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('4 produtos')).toBeInTheDocument()
+  })
+
+  it('lê os filtros da URL', async () => {
+    renderCatalog('/?q=risoto')
+    await waitForCatalog()
+    expect(screen.getByRole('searchbox')).toHaveValue('risoto')
+    expect(screen.getByText('1 produto')).toBeInTheDocument()
+  })
+
+  it('mostra estado sem resultados e limpa os filtros', async () => {
+    renderCatalog('/?q=lasanha&categoria=Bebidas')
+    await screen.findByText('Nenhum produto encontrado')
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(await screen.findByText(`${seedProdutos.length} produtos`)).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+  })
+
+  it('mostra erro da API e recupera ao tentar de novo', async () => {
+    server.use(
+      http.get(
+        '*/api/produtos',
+        () =>
+          HttpResponse.json(
+            {
+              timestamp: '',
+              status: 503,
+              error: 'Service Unavailable',
+              message: 'Cozinha fora do ar.',
+              path: '/api/produtos',
+            },
+            { status: 503 },
+          ),
+        { once: true },
+      ),
+    )
+    renderCatalog()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cozinha fora do ar.')
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    await waitForCatalog()
+  })
+})
