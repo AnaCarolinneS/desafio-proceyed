@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { clientesSchema, pedidosSchema, produtosSchema } from '../shared/api/schemas'
 import { seedClientes, seedPedidos, seedProdutos } from './seed'
 
-const STORAGE_KEY = 'proceyed:mock-db:v3'
+const STORAGE_KEY = 'proceyed:mock-db:v5'
 
 const dbSchema = z.object({
   produtos: produtosSchema,
