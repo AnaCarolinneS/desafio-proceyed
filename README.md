@@ -23,7 +23,7 @@ Delivery de um restaurante único (fictício), pensado primeiro para o celular.
 - [Testes](#testes)
 - [Limitações](#limitações)
 - [Capturas de tela](#capturas-de-tela)
-- [Créditos, uso de IA e licença](#créditos-uso-de-ia-e-licença)
+- [Uso de IA e licença](#uso-de-ia-e-licença)
 
 ## Como rodar
 
@@ -212,10 +212,8 @@ Geradas no Chrome em 360 px (celular), 768 px (tablet) e 1366 px (desktop).
 | ------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
 | ![Cardápio HTML](docs/prints/html-mobile-360.png) | ![Produto indisponível](docs/prints/html-mobile-360-estoque.png) | ![Pedido aberto](docs/prints/html-desktop-1366-pedido.png) |
 
-## Créditos, uso de IA e licença
-
-**Fotos das bebidas** ([Unsplash License](https://unsplash.com/license)): Perrier por Jason Jarrach, Mineragua por Mineragua Sparkling Water, Coca-Cola por James Yarema, Coca-Cola Zero por Mikael Stenberg, Sprite por miheer tewari e Pepsi por NIKHIL.
+## Uso de IA e licença
 
 **Uso de IA:** usei o Claude (Anthropic) como par de programação, para discutir decisões, revisar código e gerar boilerplate e testes pontuais. Todo o código foi revisado por mim.
 
-**Autoria e licença:** © 2026 Ana Carolinne Silva da Costa. Todos os direitos reservados. A avaliação pela Proceyed está autorizada; qualquer outro uso depende de autorização da autora. Ver [LICENSE](LICENSE).
+**Autoria e licença:** © 2026 Ana Carolinne Silva da Costa. Todos os direitos reservados. A avaliação técnica está autorizada; o uso comercial, inclusive pela Proceyed, depende de autorização por escrito da autora. Ver [LICENSE](LICENSE).
