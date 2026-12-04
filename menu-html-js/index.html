@@ -41,6 +41,17 @@
         <path d="M12 3 2 21h20L12 3Z" />
         <path d="M12 10v4M12 17.5v.01" />
       </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+      </symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24">
+        <path
+          d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4-3 7a6 6 0 0 0 6 6Z"
+        />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
       <symbol id="i-dish" viewBox="0 0 24 24">
         <path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V5M10 5h4" />
       </symbol>
@@ -51,12 +62,12 @@
     <header class="site-header">
       <div class="container header-inner">
         <p class="brand">Cozinha da Vila</p>
-        <a class="cart-link" href="#pedido">
+        <button class="cart-link" type="button" aria-haspopup="dialog" data-open-cart>
           <svg class="icon" aria-hidden="true"><use href="#i-bag" /></svg>
           <span>Pedido</span>
           <span class="cart-count" data-cart-count>0</span>
           <span class="visually-hidden">itens</span>
-        </a>
+        </button>
       </div>
     </header>
 
@@ -82,24 +93,67 @@
           <div class="chips" role="group" aria-label="Filtrar por categoria" data-chips></div>
         </div>
 
+        <section class="top" aria-labelledby="mais-pedidos-titulo" data-mais-pedidos hidden>
+          <h2 id="mais-pedidos-titulo" class="top-title">
+            <svg class="icon" aria-hidden="true"><use href="#i-flame" /></svg>
+            Mais pedidos
+          </h2>
+          <div class="carousel" data-carousel>
+            <button
+              class="carousel-arrow is-prev"
+              type="button"
+              aria-label="Ver mais pedidos anteriores"
+              data-scroll="-1"
+              hidden
+            >
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-left" /></svg>
+            </button>
+            <div data-mais-pedidos-list></div>
+            <button
+              class="carousel-arrow is-next"
+              type="button"
+              aria-label="Ver mais pedidos seguintes"
+              data-scroll="1"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>
+            </button>
+          </div>
+        </section>
+
         <p class="count" role="status" data-count></p>
         <div id="cardapio" tabindex="-1" data-catalog aria-busy="true">
           <p class="loading">Carregando cardápio…</p>
         </div>
       </section>
-
-      <aside id="pedido" class="order" aria-labelledby="pedido-titulo" tabindex="-1">
-        <h2 id="pedido-titulo">Seu pedido</h2>
-        <div data-cart></div>
-      </aside>
     </main>
 
-    <!-- Atalho fixo no celular; no desktop o pedido ja fica visivel ao lado -->
-    <a class="cart-bar" href="#pedido" data-cart-bar hidden>
+    <!-- <dialog> nativo: prende o foco, fecha no Esc e devolve o foco a quem abriu.
+         Sobe do rodape no celular e vira aba lateral no desktop. -->
+    <dialog id="pedido" class="drawer" aria-labelledby="pedido-titulo">
+      <div class="drawer-content order">
+        <div class="drawer-header">
+          <h2 id="pedido-titulo" tabindex="-1">Seu pedido</h2>
+          <button class="icon-button" type="button" aria-label="Fechar pedido" data-close-cart>
+            <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <div data-cart></div>
+      </div>
+    </dialog>
+
+    <!-- Atalho fixo no celular; no desktop o botao do topo abre o pedido -->
+    <button
+      class="cart-bar"
+      type="button"
+      aria-haspopup="dialog"
+      data-cart-bar
+      data-open-cart
+      hidden
+    >
       <span data-cart-bar-count></span>
       <span>Ver pedido</span>
       <span class="tabular" data-cart-bar-total></span>
-    </a>
+    </button>
 
     <p class="visually-hidden" role="status" data-announcer></p>
 

@@ -1,5 +1,6 @@
 import { createCart } from './cart.js'
 import { loadCardapio } from './data.js'
+import { createFavoritos } from './favorites.js'
 import { filterProdutos, listCategorias } from './filters.js'
 import { plural } from './format.js'
 import {
@@ -7,6 +8,7 @@ import {
   renderCart,
   renderCartSummary,
   renderChips,
+  renderMaisPedidos,
   renderProdutos,
   renderState,
 } from './render.js'
@@ -19,6 +21,10 @@ const ui = {
   chips: $('[data-chips]'),
   count: $('[data-count]'),
   catalog: $('[data-catalog]'),
+  top: $('[data-mais-pedidos]'),
+  topList: $('[data-mais-pedidos-list]'),
+  carousel: $('[data-carousel]'),
+  drawer: $('#pedido'),
   cart: $('[data-cart]'),
   announcer: $('[data-announcer]'),
   summary: {
@@ -29,7 +35,9 @@ const ui = {
   },
 }
 
-const state = { produtos: [], busca: '', categoria: '' }
+const desktop = window.matchMedia('(min-width: 1024px)')
+const state = { produtos: [], maisPedidos: [], busca: '', categoria: '', favoritos: false }
+const favoritos = createFavoritos()
 let cart = null
 
 function announce(message) {
@@ -39,35 +47,71 @@ function announce(message) {
 }
 
 function renderCatalog() {
-  const visiveis = filterProdutos(state.produtos, state)
+  const filtros = { ...state, somenteIds: state.favoritos ? favoritos.ids : null }
+  const visiveis = filterProdutos(state.produtos, filtros)
   ui.count.textContent = plural(visiveis.length, 'produto', 'produtos')
 
+  // A faixa so aparece no cardapio "cru": com filtro ativo ela so atrapalharia
+  const semFiltros = !state.busca && !state.categoria && !state.favoritos
+  ui.top.hidden = !semFiltros || state.maisPedidos.length === 0
+  if (!ui.top.hidden) {
+    renderMaisPedidos(ui.topList, state.maisPedidos, cart.quantidade)
+    requestAnimationFrame(syncCarousel)
+  }
+
   if (visiveis.length === 0) {
-    renderState(ui.catalog, {
-      titulo: 'Nenhum produto encontrado',
-      texto: state.busca
-        ? `Não achamos nada para "${state.busca}" com os filtros atuais.`
-        : 'Não há produtos nesta categoria.',
-      acao: { label: 'Limpar filtros', action: 'clear-filters' },
-    })
+    const semFavoritos = state.favoritos && favoritos.ids.size === 0 && !state.busca
+    renderState(
+      ui.catalog,
+      semFavoritos
+        ? {
+            titulo: 'Nenhum favorito ainda',
+            texto: 'Toque no coração de um prato para guardá-lo aqui.',
+            acao: { label: 'Ver cardápio completo', action: 'clear-filters' },
+          }
+        : {
+            titulo: 'Nenhum produto encontrado',
+            texto: state.busca
+              ? `Não achamos nada para "${state.busca}" com os filtros atuais.`
+              : 'Não há produtos nesta seleção.',
+            acao: { label: 'Limpar filtros', action: 'clear-filters' },
+          },
+    )
     return
   }
-  renderProdutos(ui.catalog, visiveis, cart.quantidade)
+  renderProdutos(ui.catalog, visiveis, cart.quantidade, favoritos.has)
 }
 
-// Atualiza so o botao do card afetado, sem redesenhar a lista (mantem foco e rolagem).
+// Atualiza so os botoes do produto afetado (card e faixa), sem redesenhar a lista:
+// mantem foco e rolagem.
 function syncAddButton(produto) {
-  const button = ui.catalog.querySelector(`[data-add="${produto.id}"]`)
-  if (!button) return
   const estado = addButtonState(produto, cart.quantidade(produto.id))
-  button.setAttribute('aria-label', estado.ariaLabel)
-  button.setAttribute('aria-disabled', String(estado.disabled))
-  button.querySelector('span').textContent = estado.label
+  for (const button of document.querySelectorAll(`[data-add="${produto.id}"]`)) {
+    button.setAttribute('aria-label', estado.ariaLabel)
+    button.setAttribute('aria-disabled', String(estado.disabled))
+    button.querySelector('span').textContent = estado.label
+  }
+}
+
+// No celular a faixa rola na horizontal: as setas e o degrade mostram que ha mais
+// conteudo ao lado e somem quando chega na ponta.
+function syncCarousel() {
+  const list = ui.topList.firstElementChild
+  if (!list) return
+  const inicio = list.scrollLeft <= 1
+  const fim = list.scrollLeft + list.clientWidth >= list.scrollWidth - 1
+  ui.carousel.querySelector('.is-prev').hidden = inicio
+  ui.carousel.querySelector('.is-next').hidden = fim
+  ui.carousel.classList.toggle('has-more', !fim)
 }
 
 function onCartChange() {
   renderCart(ui.cart, cart)
   renderCartSummary(ui.summary, cart)
+}
+
+function openDrawer() {
+  if (!ui.drawer.open) ui.drawer.showModal()
 }
 
 function debounce(fn, ms) {
@@ -76,6 +120,22 @@ function debounce(fn, ms) {
     clearTimeout(timer)
     timer = setTimeout(() => fn(...args), ms)
   }
+}
+
+function onAddClick(event) {
+  const add = event.target.closest('[data-add]')
+  if (!add) return false
+  if (add.getAttribute('aria-disabled') === 'true') return true
+  const produto = state.produtos.find((p) => p.id === Number(add.dataset.add))
+  if (produto && cart.add(produto.id)) {
+    syncAddButton(produto)
+    announce(
+      `${produto.nome} adicionado. ${plural(cart.quantidade(produto.id), 'unidade', 'unidades')} no pedido.`,
+    )
+    // No desktop o pedido abre ao lado para conferir; no celular a barra do rodape ja mostra o total
+    if (desktop.matches) openDrawer()
+  }
+  return true
 }
 
 function bindEvents() {
@@ -89,32 +149,62 @@ function bindEvents() {
   )
 
   ui.chips.addEventListener('click', (event) => {
-    const chip = event.target.closest('[data-categoria]')
+    const chip = event.target.closest('[data-categoria], [data-favoritos]')
     if (!chip) return
-    state.categoria = chip.dataset.categoria
+    state.favoritos = 'favoritos' in chip.dataset
+    state.categoria = state.favoritos ? '' : chip.dataset.categoria
     for (const button of ui.chips.children) {
       button.setAttribute('aria-pressed', String(button === chip))
     }
     renderCatalog()
   })
 
+  ui.top.addEventListener('click', (event) => {
+    if (onAddClick(event)) return
+    const seta = event.target.closest('[data-scroll]')
+    const list = ui.topList.firstElementChild
+    if (seta && list) {
+      list.scrollBy({
+        left: Number(seta.dataset.scroll) * list.clientWidth * 0.8,
+        behavior: 'smooth',
+      })
+    }
+  })
+  // scroll nao borbulha: a captura pega a rolagem da lista, que e recriada a cada render
+  ui.catalog.addEventListener('animationend', (event) => {
+    event.target.closest('.favorite')?.classList.remove('is-liked')
+  })
+  ui.top.addEventListener('scroll', syncCarousel, true)
+  window.addEventListener('resize', syncCarousel)
+
   // Delegacao: um listener para todos os cards, inclusive os recriados ao filtrar.
   ui.catalog.addEventListener('click', (event) => {
-    const add = event.target.closest('[data-add]')
-    if (add) {
-      if (add.getAttribute('aria-disabled') === 'true') return
-      const produto = state.produtos.find((p) => p.id === Number(add.dataset.add))
-      if (produto && cart.add(produto.id)) {
-        syncAddButton(produto)
-        announce(
-          `${produto.nome} adicionado. ${plural(cart.quantidade(produto.id), 'unidade', 'unidades')} no pedido.`,
-        )
-      }
+    if (onAddClick(event)) return
+
+    const favorito = event.target.closest('[data-favorito]')
+    if (favorito) {
+      const produto = state.produtos.find((p) => p.id === Number(favorito.dataset.favorito))
+      const ativo = favoritos.toggle(produto.id)
+      favorito.setAttribute('aria-pressed', String(ativo))
+      // So anima no clique de quem favoritou, nao nos que ja vem favoritos ao carregar
+      favorito.classList.toggle('is-liked', ativo)
+      announce(ativo ? `${produto.nome} nos favoritos.` : `${produto.nome} saiu dos favoritos.`)
+      // Desfavoritar com o filtro ligado tira o card da lista
+      if (state.favoritos && !ativo) renderCatalog()
       return
     }
+
     const action = event.target.closest('[data-action]')
     if (action?.dataset.action === 'clear-filters') clearFilters()
     if (action?.dataset.action === 'retry') start()
+  })
+
+  for (const button of document.querySelectorAll('[data-open-cart]')) {
+    button.addEventListener('click', openDrawer)
+  }
+  ui.drawer.addEventListener('click', (event) => {
+    // Clique no backdrop chega com o proprio <dialog> como alvo
+    if (event.target === ui.drawer || event.target.closest('[data-close-cart]')) ui.drawer.close()
   })
 
   ui.cart.addEventListener('click', (event) => {
@@ -128,7 +218,7 @@ function bindEvents() {
       syncAddButton(produto)
       if (removeu) {
         announce(`${produto.nome} removido do pedido.`)
-        $('#pedido').focus()
+        $('#pedido-titulo').focus()
       } else {
         // O carrinho foi redesenhado: devolve o foco ao mesmo botao
         ui.cart.querySelector(`[data-id="${id}"][data-step="${step.dataset.step}"]`)?.focus()
@@ -139,7 +229,7 @@ function bindEvents() {
       cart.clear()
       state.produtos.forEach(syncAddButton)
       announce('Pedido limpo.')
-      $('#pedido').focus()
+      $('#pedido-titulo').focus()
     }
   })
 }
@@ -147,8 +237,9 @@ function bindEvents() {
 function clearFilters() {
   state.busca = ''
   state.categoria = ''
+  state.favoritos = false
   ui.busca.value = ''
-  renderChips(ui.chips, listCategorias(state.produtos), '')
+  renderChips(ui.chips, listCategorias(state.produtos), state)
   renderCatalog()
   ui.busca.focus()
 }
@@ -156,7 +247,7 @@ function clearFilters() {
 async function start() {
   ui.catalog.setAttribute('aria-busy', 'true')
   try {
-    state.produtos = await loadCardapio()
+    Object.assign(state, await loadCardapio())
   } catch (error) {
     ui.count.textContent = ''
     renderState(ui.catalog, {
@@ -179,7 +270,7 @@ async function start() {
   }
 
   cart = createCart(state.produtos, onCartChange)
-  renderChips(ui.chips, listCategorias(state.produtos), state.categoria)
+  renderChips(ui.chips, listCategorias(state.produtos), state)
   renderCatalog()
   onCartChange()
 }

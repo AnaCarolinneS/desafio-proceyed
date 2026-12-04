@@ -41,7 +41,22 @@ export async function loadCardapio({ signal } = {}) {
   if (!Array.isArray(json?.produtos)) {
     throw new Error('O arquivo do cardápio está com um formato inválido.')
   }
-  return json.produtos.map(parseProduto).filter(Boolean)
+  const produtos = json.produtos.map(parseProduto).filter(Boolean)
+  return { produtos, maisPedidos: parseMaisPedidos(json.maisPedidos, produtos) }
+}
+
+const MAIS_PEDIDOS_LIMITE = 4
+
+// Lista curada no JSON (aqui nao ha historico de pedidos para calcular o ranking).
+// Ids invalidos, repetidos, inexistentes ou de produto indisponivel sao ignorados.
+export function parseMaisPedidos(raw, produtos) {
+  if (!Array.isArray(raw)) return []
+  const porId = new Map(produtos.map((produto) => [produto.id, produto]))
+  const ids = [...new Set(raw.filter((id) => Number.isInteger(id)))]
+  return ids
+    .map((id) => porId.get(id))
+    .filter((produto) => produto && isAvailable(produto))
+    .slice(0, MAIS_PEDIDOS_LIMITE)
 }
 
 export const isAvailable = (produto) => produto.disponivel && produto.estoque > 0

@@ -4,17 +4,42 @@ import { formatCurrency, plural } from './format.js'
 
 const LOW_STOCK = 5
 
-export function renderChips(container, categorias, selecionada) {
+// "Favoritos" fica no mesmo grupo das categorias: escolher um desmarca o outro.
+export function renderChips(container, categorias, { categoria, favoritos }) {
   const opcoes = [{ value: '', label: 'Todas' }, ...categorias.map((c) => ({ value: c, label: c }))]
-  container.replaceChildren(
-    ...opcoes.map(({ value, label }) =>
-      el('button', {
+  const chips = opcoes.map(({ value, label }) =>
+    el('button', {
+      className: 'chip',
+      text: label,
+      attrs: { type: 'button', 'aria-pressed': !favoritos && value === categoria },
+      dataset: { categoria: value },
+    }),
+  )
+  chips.splice(
+    1,
+    0,
+    el(
+      'button',
+      {
         className: 'chip',
-        text: label,
-        attrs: { type: 'button', 'aria-pressed': value === selecionada },
-        dataset: { categoria: value },
-      }),
+        attrs: { type: 'button', 'aria-pressed': favoritos },
+        dataset: { favoritos: '1' },
+      },
+      [icon('heart'), el('span', { text: 'Favoritos' })],
     ),
+  )
+  container.replaceChildren(...chips)
+}
+
+function favoriteButton(produto, ativo) {
+  return el(
+    'button',
+    {
+      className: 'favorite',
+      attrs: { type: 'button', 'aria-pressed': ativo, 'aria-label': `Favoritar ${produto.nome}` },
+      dataset: { favorito: produto.id },
+    },
+    [icon('heart')],
   )
 }
 
@@ -51,7 +76,7 @@ export function addButtonState(produto, noPedido) {
   }
 }
 
-function productCard(produto, noPedido) {
+function productCard(produto, noPedido, favorito) {
   const disponivel = isAvailable(produto)
   const footer = el('div', { className: 'card-footer' }, [
     el('span', { className: 'price', text: formatCurrency(produto.preco) }),
@@ -87,24 +112,60 @@ function productCard(produto, noPedido) {
 
   return el('li', {}, [
     el('article', { className: disponivel ? 'card' : 'card is-unavailable' }, [
+      favoriteButton(produto, favorito),
       el('div', { className: 'card-body' }, [
         el('span', { className: 'card-category', text: produto.categoria }),
         el('h2', { className: 'card-name', text: produto.nome }),
         el('p', { className: 'card-description', text: produto.descricao }),
-        footer,
       ]),
       productImage(produto),
+      footer,
     ]),
   ])
 }
 
-export function renderProdutos(container, produtos, quantidadeNoPedido) {
+export function renderProdutos(container, produtos, quantidadeNoPedido, isFavorito) {
   // Fragmento unico: um so reflow por renderizacao, mesmo com o cardapio inteiro.
   const lista = el('ul', { className: 'grid' })
   const fragment = document.createDocumentFragment()
   for (const produto of produtos)
-    fragment.append(productCard(produto, quantidadeNoPedido(produto.id)))
+    fragment.append(productCard(produto, quantidadeNoPedido(produto.id), isFavorito(produto.id)))
   lista.append(fragment)
+  container.replaceChildren(lista)
+}
+
+export function renderMaisPedidos(container, produtos, quantidadeNoPedido) {
+  const lista = el(
+    'ol',
+    { className: 'top-list' },
+    produtos.map((produto, index) => {
+      const estado = addButtonState(produto, quantidadeNoPedido(produto.id))
+      return el('li', { className: 'top-item' }, [
+        el('span', {
+          className: 'top-rank',
+          text: `${index + 1}º`,
+          attrs: { 'aria-hidden': 'true' },
+        }),
+        el('span', { className: 'top-info' }, [
+          el('span', { className: 'top-name', text: produto.nome }),
+          el('span', { className: 'price', text: formatCurrency(produto.preco) }),
+        ]),
+        el(
+          'button',
+          {
+            className: 'button top-add',
+            attrs: {
+              type: 'button',
+              'aria-label': estado.ariaLabel,
+              'aria-disabled': estado.disabled,
+            },
+            dataset: { add: produto.id },
+          },
+          [icon('plus'), el('span', { className: 'visually-hidden', text: estado.label })],
+        ),
+      ])
+    }),
+  )
   container.replaceChildren(lista)
 }
 
@@ -213,8 +274,17 @@ export function renderCart(container, cart) {
   )
 }
 
+// Reinicia a animacao do contador: remover a classe e forcar um reflow faz o
+// navegador tratar a proxima adicao como uma animacao nova.
+function bump(node) {
+  node.classList.remove('is-bumping')
+  void node.offsetWidth
+  node.classList.add('is-bumping')
+}
+
 export function renderCartSummary({ headerCount, bar, barCount, barTotal }, cart) {
   const count = cart.count()
+  if (headerCount.textContent !== String(count) && count > 0) bump(headerCount)
   headerCount.textContent = String(count)
   bar.hidden = count === 0
   barCount.textContent = plural(count, 'item', 'itens')
