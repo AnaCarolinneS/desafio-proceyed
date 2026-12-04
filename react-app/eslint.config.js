@@ -22,6 +22,8 @@ export default tseslint.config(
       globals: globals.browser,
     },
     rules: {
+      // Labels-card (radio + nome + endereco) tem o texto alguns spans abaixo do <label>
+      'jsx-a11y/label-has-associated-control': ['error', { assert: 'either', depth: 3 }],
       'no-restricted-syntax': [
         'error',
         {
