@@ -124,6 +124,10 @@ describe('CatalogPage', () => {
     expect(screen.getByRole('dialog', { name: 'Carrinho' })).toHaveTextContent(
       `2 unidadesLimpar carrinhoTotal${total}`,
     )
+    // Miniatura decorativa: o nome ja esta ao lado, entao alt vazio
+    const thumb = screen.getByRole('dialog', { name: 'Carrinho' }).querySelector('li img')
+    expect(thumb).toHaveAttribute('src', expect.stringContaining('risoto'))
+    expect(thumb).toHaveAttribute('alt', '')
   })
 
   it('limpa o carrinho de uma vez', async () => {

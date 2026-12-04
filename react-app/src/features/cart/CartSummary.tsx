@@ -2,6 +2,7 @@ import { ShoppingBag, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
 import { Button } from '../../shared/ui/Button'
+import { ProductImage } from '../catalog/ProductImage'
 import { useCart } from './CartContext'
 import { itemSubtotal } from './cartReducer'
 import styles from './CartSummary.module.css'
@@ -55,19 +56,29 @@ export function CartSummary({ title = 'Seu pedido', action }: CartSummaryProps) 
           <ul className={styles.list}>
             {state.items.map((item) => (
               <li key={item.produtoId} className={styles.item}>
+                <ProductImage
+                  nome={item.nome}
+                  categoria={item.categoria}
+                  imagemUrl={item.imagemUrl}
+                  className={styles.thumb}
+                  iconSize={22}
+                  decorative
+                />
                 <div className={styles.info}>
                   <span className={styles.name}>{item.nome}</span>
                   <span className={styles.unit}>{formatCurrency(item.preco)} cada</span>
                 </div>
                 <span className={styles.subtotal}>{formatCurrency(itemSubtotal(item))}</span>
-                <Stepper
-                  label={item.nome}
-                  value={item.quantidade}
-                  max={item.estoque}
-                  onChange={(quantidade) =>
-                    dispatch({ type: 'setQuantity', produtoId: item.produtoId, quantidade })
-                  }
-                />
+                <div className={styles.stepper}>
+                  <Stepper
+                    label={item.nome}
+                    value={item.quantidade}
+                    max={item.estoque}
+                    onChange={(quantidade) =>
+                      dispatch({ type: 'setQuantity', produtoId: item.produtoId, quantidade })
+                    }
+                  />
+                </div>
               </li>
             ))}
           </ul>

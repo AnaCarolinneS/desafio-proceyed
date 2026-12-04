@@ -12,6 +12,8 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 type ProductImageProps = Pick<Produto, 'nome' | 'categoria' | 'imagemUrl'> & {
   className?: string
   iconSize?: number
+  /** Quando o nome ja aparece ao lado: a foto vira enfeite e o leitor de tela nao repete o nome */
+  decorative?: boolean
 }
 
 export function ProductImage({
@@ -20,6 +22,7 @@ export function ProductImage({
   imagemUrl,
   className = styles.media,
   iconSize = 36,
+  decorative = false,
 }: ProductImageProps) {
   const [failed, setFailed] = useState(false)
 
@@ -37,7 +40,7 @@ export function ProductImage({
     <img
       className={className}
       src={imagemUrl}
-      alt={nome}
+      alt={decorative ? '' : nome}
       width={320}
       height={240}
       loading="lazy"
