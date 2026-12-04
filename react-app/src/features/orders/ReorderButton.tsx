@@ -1,4 +1,4 @@
-import { ArrowRight, CircleAlert, CircleCheck, RotateCcw, TriangleAlert } from 'lucide-react'
+import { CircleAlert, CircleCheck, RotateCcw, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import type { Pedido } from '../../shared/api/schemas'
 import { cx } from '../../shared/lib/cx'
@@ -71,7 +71,6 @@ export function ReorderButton({ pedido, className }: ReorderButtonProps) {
             {resultado.adicionou && (
               <LinkButton to="/checkout" className={styles.finalizar}>
                 Revisar e finalizar
-                <ArrowRight size={18} aria-hidden="true" />
               </LinkButton>
             )}
           </div>
