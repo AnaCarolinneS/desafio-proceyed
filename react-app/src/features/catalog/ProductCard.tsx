@@ -41,18 +41,22 @@ export function ProductCard({ produto, onOpen }: ProductCardProps) {
       />
       <div className={styles.footer}>
         <span className={styles.price}>{formatCurrency(produto.preco)}</span>
-        {!available && (
-          <Badge tone="danger" icon={Ban}>
-            Indisponível
-          </Badge>
-        )}
         {lowStock && (
-          <Badge tone="warning" icon={Hourglass}>
-            Últimas unidades
-          </Badge>
+          <span className={styles.stock}>
+            <Badge tone="warning" icon={Hourglass}>
+              Últimas unidades
+            </Badge>
+          </span>
         )}
+        {/* Indisponivel ocupa o lugar do botao: quem bate o olho ali ja ve por que nao da para pedir */}
         <div className={styles.action}>
-          <AddToCart produto={produto} />
+          {available ? (
+            <AddToCart produto={produto} />
+          ) : (
+            <Badge tone="danger" icon={Ban}>
+              Indisponível
+            </Badge>
+          )}
         </div>
       </div>
       <FavoriteButton produtoId={produto.id} nome={produto.nome} className={styles.favorite} />

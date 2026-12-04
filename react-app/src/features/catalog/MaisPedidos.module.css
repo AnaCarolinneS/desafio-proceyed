@@ -76,6 +76,8 @@
   scroll-snap-type: x mandatory;
   /* Sem isso o snap ignora o padding e a faixa ja abre deslocada */
   scroll-padding-inline: var(--space-4);
+  /* Sem barra visivel: as setas e o degrade ja indicam a rolagem */
+  scrollbar-width: none;
   list-style: none;
 }
 
@@ -135,6 +137,10 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
 }
 
 @media (min-width: 1024px) {
