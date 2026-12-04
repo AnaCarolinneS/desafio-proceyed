@@ -2,8 +2,6 @@ import { z } from 'zod'
 import { clientesSchema, pedidosSchema, produtosSchema } from '../shared/api/schemas'
 import { seedClientes, seedPedidos, seedProdutos } from './seed'
 
-const STORAGE_KEY = 'proceyed:mock-db:v5'
-
 const dbSchema = z.object({
   produtos: produtosSchema,
   clientes: clientesSchema,
@@ -11,8 +9,31 @@ const dbSchema = z.object({
 })
 export type MockDb = z.infer<typeof dbSchema>
 
+const SEED: MockDb = { produtos: seedProdutos, clientes: seedClientes, pedidos: seedPedidos }
+
+function hash(text: string): string {
+  let h = 5381
+  for (let i = 0; i < text.length; i++) h = (h * 33) ^ text.charCodeAt(i)
+  return (h >>> 0).toString(36)
+}
+
+// A chave carrega um hash do seed: qualquer mudanca no seed invalida o banco salvo
+// sozinha, sem depender de lembrar de trocar uma versao manual.
+const STORAGE_PREFIX = 'proceyed:mock-db:'
+const STORAGE_KEY = STORAGE_PREFIX + hash(JSON.stringify(SEED))
+
 function createSeed(): MockDb {
-  return structuredClone({ produtos: seedProdutos, clientes: seedClientes, pedidos: seedPedidos })
+  return structuredClone(SEED)
+}
+
+function removeStaleDbs() {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(STORAGE_PREFIX) && key !== STORAGE_KEY) localStorage.removeItem(key)
+    }
+  } catch {
+    // storage indisponivel: nada a limpar
+  }
 }
 
 export function readDb(): MockDb {
@@ -25,6 +46,7 @@ export function readDb(): MockDb {
   } catch {
     // JSON corrompido ou storage indisponivel: cai no seed abaixo
   }
+  removeStaleDbs()
   const seed = createSeed()
   writeDb(seed)
   return seed
