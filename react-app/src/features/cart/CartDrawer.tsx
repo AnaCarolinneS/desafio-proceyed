@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { CartSummary } from './CartSummary'
+import { CheckoutLink } from './CheckoutLink'
 import styles from './CartDrawer.module.css'
 
 type CartDrawerProps = {
@@ -42,7 +43,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
         >
           <X size={22} aria-hidden="true" />
         </button>
-        <CartSummary />
+        <CartSummary action={<CheckoutLink />} />
       </div>
     </dialog>
   )

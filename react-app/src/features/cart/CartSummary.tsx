@@ -1,19 +1,25 @@
 import { ShoppingBag } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
 import { useCart } from './CartContext'
 import { itemSubtotal } from './cartReducer'
 import styles from './CartSummary.module.css'
 import { Stepper } from './Stepper'
 
-export function CartSummary() {
+type CartSummaryProps = {
+  title?: string
+  // Acao principal (ex.: ir para o checkout), mostrada so quando ha itens
+  action?: ReactNode
+}
+
+export function CartSummary({ title = 'Seu pedido', action }: CartSummaryProps) {
   const { state, dispatch, total } = useCart()
   const titleId = useId()
 
   return (
     <section aria-labelledby={titleId} className={styles.summary}>
       <h2 id={titleId} className={styles.title}>
-        Seu pedido
+        {title}
       </h2>
 
       {state.items.length === 0 ? (
@@ -50,6 +56,7 @@ export function CartSummary() {
           <p className={styles.hint}>
             O valor final é confirmado pelo restaurante ao fechar o pedido.
           </p>
+          {action}
         </>
       )}
     </section>

@@ -8,6 +8,7 @@ import { ErrorState } from '../../shared/ui/ErrorState'
 import { CartBar } from '../cart/CartBar'
 import { CartDrawer } from '../cart/CartDrawer'
 import { CartSummary } from '../cart/CartSummary'
+import { CheckoutLink } from '../cart/CheckoutLink'
 import { getProdutos } from './api'
 import { CategoryChips } from './CategoryChips'
 import styles from './CatalogPage.module.css'
@@ -118,7 +119,7 @@ export function CatalogPage() {
       </div>
 
       <aside className={styles.side} aria-label="Carrinho">
-        <CartSummary />
+        <CartSummary action={<CheckoutLink />} />
       </aside>
 
       <CartBar onOpen={() => setCartOpen(true)} />
