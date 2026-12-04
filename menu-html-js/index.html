@@ -13,6 +13,7 @@
       content="Cardápio da Cozinha da Vila: busque pratos, filtre por categoria e monte seu pedido."
     />
     <title>Cardápio | Cozinha da Vila</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="preload" href="data/cardapio.json" as="fetch" type="application/json" crossorigin />
     <script type="module" src="js/main.js"></script>
@@ -52,6 +53,28 @@
       <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
       <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="i-chef" viewBox="0 0 24 24">
+        <path d="M10 11v5M14 11v5M6 16h12" />
+        <path
+          d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"
+        />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24">
+        <path d="M10 2h4M12 14l3-3" />
+        <circle cx="12" cy="14" r="8" />
+      </symbol>
+      <symbol id="i-bike" viewBox="0 0 24 24">
+        <path
+          d="M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17"
+        />
+        <circle cx="16" cy="5" r="1" />
+        <circle cx="18.5" cy="17.5" r="3.5" />
+        <circle cx="5.5" cy="17.5" r="3.5" />
+      </symbol>
       <symbol id="i-dish" viewBox="0 0 24 24">
         <path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V5M10 5h4" />
       </symbol>
@@ -61,7 +84,10 @@
 
     <header class="site-header">
       <div class="container header-inner">
-        <p class="brand">Cozinha da Vila</p>
+        <p class="brand">
+          <span class="logo" aria-hidden="true"><svg class="icon"><use href="#i-chef" /></svg></span>
+          Cozinha da Vila
+        </p>
         <div class="header-nav">
           <button
             class="cart-link header-favoritos"
@@ -83,11 +109,32 @@
     </header>
 
     <main class="container layout">
-      <section class="catalog" aria-labelledby="cardapio-titulo">
-        <div class="heading">
-          <h1 id="cardapio-titulo">Cardápio</h1>
-          <p class="subtitle">Escolha seus pratos e monte o pedido.</p>
-        </div>
+      <section class="catalog" aria-label="Cardápio">
+        <section class="hero" aria-labelledby="loja-nome">
+          <img
+            class="hero-capa"
+            src="images/moqueca-banana.webp"
+            alt=""
+            width="640"
+            height="480"
+            fetchpriority="high"
+          />
+          <div class="hero-corpo">
+            <span class="logo logo-lg" aria-hidden="true">
+              <svg class="icon"><use href="#i-chef" /></svg>
+            </span>
+            <div class="hero-titulo">
+              <h1 id="loja-nome">Cozinha da Vila</h1>
+              <p>Comida caseira, feita na hora.</p>
+            </div>
+            <!-- "Entrega gratis" bate com o pedido, que nao cobra taxa -->
+            <ul class="hero-infos">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg>Todos os dias, 11h às 23h</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-timer" /></svg>30–45 min</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-bike" /></svg>Entrega grátis</li>
+            </ul>
+          </div>
+        </section>
 
         <div class="toolbar">
           <form class="search" role="search" data-search-form>
