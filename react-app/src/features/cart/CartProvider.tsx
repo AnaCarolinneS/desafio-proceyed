@@ -1,0 +1,31 @@
+import { useEffect, useMemo, useReducer, type ReactNode } from 'react'
+import { readStorage, removeStorage, writeStorage } from '../../shared/lib/storage'
+import { CartContext } from './CartContext'
+import { cartCount, cartReducer, cartStateSchema, cartTotal, emptyCart } from './cartReducer'
+
+export const CART_STORAGE_KEY = 'proceyed:cart'
+
+type CartProviderProps = {
+  children: ReactNode
+  // O totem e compartilhado: o carrinho vive so em memoria e some ao recarregar.
+  persist?: boolean
+}
+
+export function CartProvider({ children, persist = true }: CartProviderProps) {
+  const [state, dispatch] = useReducer(cartReducer, persist, (shouldPersist) =>
+    shouldPersist ? (readStorage(CART_STORAGE_KEY, cartStateSchema) ?? emptyCart) : emptyCart,
+  )
+
+  useEffect(() => {
+    if (!persist) return
+    if (state.items.length === 0) removeStorage(CART_STORAGE_KEY)
+    else writeStorage(CART_STORAGE_KEY, state)
+  }, [persist, state])
+
+  const value = useMemo(
+    () => ({ state, dispatch, total: cartTotal(state), count: cartCount(state) }),
+    [state],
+  )
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+}
