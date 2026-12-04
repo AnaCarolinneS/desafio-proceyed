@@ -62,12 +62,23 @@
     <header class="site-header">
       <div class="container header-inner">
         <p class="brand">Cozinha da Vila</p>
-        <button class="cart-link" type="button" aria-haspopup="dialog" data-open-cart>
-          <svg class="icon" aria-hidden="true"><use href="#i-bag" /></svg>
-          <span>Pedido</span>
-          <span class="cart-count" data-cart-count>0</span>
-          <span class="visually-hidden">itens</span>
-        </button>
+        <div class="header-nav">
+          <button
+            class="cart-link header-favoritos"
+            type="button"
+            aria-pressed="false"
+            data-header-favoritos
+          >
+            <svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg>
+            <span class="header-label">Favoritos</span>
+          </button>
+          <button class="cart-link" type="button" aria-haspopup="dialog" data-open-cart>
+            <svg class="icon" aria-hidden="true"><use href="#i-bag" /></svg>
+            <span>Pedido</span>
+            <span class="cart-count" data-cart-count>0</span>
+            <span class="visually-hidden">itens</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -90,7 +101,27 @@
               autocomplete="off"
             />
           </form>
-          <div class="chips" role="group" aria-label="Filtrar por categoria" data-chips></div>
+          <div class="chips-carousel">
+            <button
+              class="chips-arrow is-prev"
+              type="button"
+              aria-label="Ver categorias anteriores"
+              data-chips-scroll="-1"
+              hidden
+            >
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-left" /></svg>
+            </button>
+            <div class="chips" role="group" aria-label="Filtrar por categoria" data-chips></div>
+            <button
+              class="chips-arrow is-next"
+              type="button"
+              aria-label="Ver mais categorias"
+              data-chips-scroll="1"
+              hidden
+            >
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>
+            </button>
+          </div>
         </div>
 
         <section class="top" aria-labelledby="mais-pedidos-titulo" data-mais-pedidos hidden>

@@ -178,6 +178,38 @@ img {
   background: var(--color-surface-2);
 }
 
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.header-favoritos .icon {
+  color: var(--color-primary);
+}
+
+.header-favoritos.tem-favoritos .icon,
+.header-favoritos[aria-pressed="true"] .icon {
+  fill: currentColor;
+}
+
+.header-favoritos[aria-pressed="true"] {
+  background: var(--color-surface-2);
+  color: var(--color-primary);
+}
+
+/* Celular estreito: so o coracao; o texto continua para leitores de tela */
+@media (max-width: 479px) {
+  .header-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
 .cart-count {
   min-width: 1.5rem;
   padding: 0 var(--space-1);
@@ -242,7 +274,13 @@ h1 {
 }
 
 /* Chips rolam na horizontal no celular em vez de quebrar em varias linhas */
+.chips-carousel {
+  position: relative;
+}
+
 .chips {
+  /* Referencia do offsetLeft dos chips, usado para centralizar o ativo */
+  position: relative;
   display: flex;
   gap: var(--space-2);
   overflow-x: auto;
@@ -272,6 +310,54 @@ h1 {
   border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-on-primary);
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* Setas sobre as pontas, com degrade da cor da barra: indica que ha mais categorias ao lado */
+.chips-arrow {
+  position: absolute;
+  top: 0;
+  bottom: var(--space-1);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 56px;
+  padding: 0;
+  border: 0;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.chips-arrow[hidden] {
+  display: none;
+}
+
+.chips-arrow .icon {
+  box-sizing: content-box;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+}
+
+.chips-arrow.is-prev {
+  left: 0;
+  justify-content: flex-start;
+  background: linear-gradient(to right, var(--color-bg) 55%, transparent);
+}
+
+.chips-arrow.is-next {
+  right: 0;
+  justify-content: flex-end;
+  background: linear-gradient(to left, var(--color-bg) 55%, transparent);
+}
+
+.chips-arrow:hover .icon {
+  border-color: var(--color-primary);
 }
 
 .count {

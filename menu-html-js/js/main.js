@@ -19,6 +19,8 @@ const ui = {
   form: $('[data-search-form]'),
   busca: $('#busca'),
   chips: $('[data-chips]'),
+  chipArrows: document.querySelectorAll('[data-chips-scroll]'),
+  headerFavoritos: $('[data-header-favoritos]'),
   count: $('[data-count]'),
   catalog: $('[data-catalog]'),
   top: $('[data-mais-pedidos]'),
@@ -105,6 +107,39 @@ function syncCarousel() {
   ui.carousel.classList.toggle('has-more', !fim)
 }
 
+// Mesma ideia da faixa, para as categorias: no desktop costuma caber tudo e as setas somem.
+function syncChipArrows() {
+  const { scrollLeft, clientWidth, scrollWidth } = ui.chips
+  const [prev, next] = ui.chipArrows
+  prev.hidden = scrollLeft <= 1
+  next.hidden = scrollLeft + clientWidth >= scrollWidth - 1
+}
+
+// Marca o filtro ativo nos chips e no coracao do header, e centraliza o chip
+// ativo para ele nao ficar escondido atras das setas.
+function syncFiltro() {
+  let ativo = null
+  for (const chip of ui.chips.children) {
+    const pressed = state.favoritos
+      ? 'favoritos' in chip.dataset
+      : !('favoritos' in chip.dataset) && chip.dataset.categoria === state.categoria
+    chip.setAttribute('aria-pressed', String(pressed))
+    if (pressed) ativo = chip
+  }
+  ui.headerFavoritos.setAttribute('aria-pressed', String(state.favoritos))
+  if (ativo) {
+    const left = ativo.offsetLeft - (ui.chips.clientWidth - ativo.offsetWidth) / 2
+    ui.chips.scrollTo({ left, behavior: 'smooth' })
+  }
+}
+
+// Coracao preenchido quando ha favoritos guardados
+function syncHeaderFavoritos() {
+  const total = favoritos.ids.size
+  ui.headerFavoritos.classList.toggle('tem-favoritos', total > 0)
+  ui.headerFavoritos.setAttribute('aria-label', total === 0 ? 'Favoritos' : `Favoritos, ${total}`)
+}
+
 function onCartChange() {
   renderCart(ui.cart, cart)
   renderCartSummary(ui.summary, cart)
@@ -153,9 +188,25 @@ function bindEvents() {
     if (!chip) return
     state.favoritos = 'favoritos' in chip.dataset
     state.categoria = state.favoritos ? '' : chip.dataset.categoria
-    for (const button of ui.chips.children) {
-      button.setAttribute('aria-pressed', String(button === chip))
-    }
+    syncFiltro()
+    renderCatalog()
+  })
+  ui.chips.addEventListener('scroll', syncChipArrows)
+  for (const seta of ui.chipArrows) {
+    seta.addEventListener('click', () =>
+      ui.chips.scrollBy({
+        left: Number(seta.dataset.chipsScroll) * ui.chips.clientWidth * 0.8,
+        behavior: 'smooth',
+      }),
+    )
+  }
+
+  // Atalho do header: liga e desliga o filtro de favoritos
+  ui.headerFavoritos.addEventListener('click', () => {
+    if (!cart) return
+    state.favoritos = !state.favoritos
+    state.categoria = ''
+    syncFiltro()
     renderCatalog()
   })
 
@@ -176,6 +227,7 @@ function bindEvents() {
   })
   ui.top.addEventListener('scroll', syncCarousel, true)
   window.addEventListener('resize', syncCarousel)
+  window.addEventListener('resize', syncChipArrows)
 
   // Delegacao: um listener para todos os cards, inclusive os recriados ao filtrar.
   ui.catalog.addEventListener('click', (event) => {
@@ -188,6 +240,7 @@ function bindEvents() {
       favorito.setAttribute('aria-pressed', String(ativo))
       // So anima no clique de quem favoritou, nao nos que ja vem favoritos ao carregar
       favorito.classList.toggle('is-liked', ativo)
+      syncHeaderFavoritos()
       announce(ativo ? `${produto.nome} nos favoritos.` : `${produto.nome} saiu dos favoritos.`)
       // Desfavoritar com o filtro ligado tira o card da lista
       if (state.favoritos && !ativo) renderCatalog()
@@ -239,7 +292,7 @@ function clearFilters() {
   state.categoria = ''
   state.favoritos = false
   ui.busca.value = ''
-  renderChips(ui.chips, listCategorias(state.produtos), state)
+  syncFiltro()
   renderCatalog()
   ui.busca.focus()
 }
@@ -271,9 +324,11 @@ async function start() {
 
   cart = createCart(state.produtos, onCartChange)
   renderChips(ui.chips, listCategorias(state.produtos), state)
+  requestAnimationFrame(syncChipArrows)
   renderCatalog()
   onCartChange()
 }
 
 bindEvents()
+syncHeaderFavoritos()
 start()
