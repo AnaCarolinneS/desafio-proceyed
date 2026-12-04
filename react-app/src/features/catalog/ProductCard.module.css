@@ -42,13 +42,14 @@
   color: var(--color-text-muted);
 }
 
+/* Rodape fora do .body para ocupar a largura toda do card: o botao Adicionar e o
+   stepper que o substitui ficam sempre colados na borda direita, no mesmo lugar. */
 .footer {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-top: auto;
-  padding-top: var(--space-2);
 }
 
 .price {
@@ -100,6 +101,15 @@
   }
 }
 
+/* Acima do ::after do nome, como o botao Adicionar. Seletor composto para vencer
+   o position: relative do proprio FavoriteButton. */
+.card .favorite {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  z-index: 1;
+}
+
 .action:empty {
   display: none;
 }
@@ -129,7 +139,7 @@
 @media (min-width: 600px) {
   .card {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
     padding: 0;
     overflow: hidden;
   }
@@ -143,6 +153,10 @@
   }
 
   .body {
+    padding: 0 var(--space-4);
+  }
+
+  .footer {
     padding: 0 var(--space-4) var(--space-4);
   }
 }

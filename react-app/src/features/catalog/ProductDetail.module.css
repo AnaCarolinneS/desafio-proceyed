@@ -87,3 +87,10 @@
     max-height: 45dvh;
   }
 }
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}

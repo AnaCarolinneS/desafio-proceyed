@@ -1,0 +1,21 @@
+.saudacao {
+  margin-bottom: var(--space-2);
+}
+
+.nome {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.endereco {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.endereco svg {
+  flex: none;
+  margin-top: 2px;
+}

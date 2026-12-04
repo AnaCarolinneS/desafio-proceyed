@@ -6,6 +6,7 @@ import { Badge } from '../../shared/ui/Badge'
 import { Button } from '../../shared/ui/Button'
 import { useCart } from '../cart/CartContext'
 import { Stepper } from '../cart/Stepper'
+import { FavoriteButton } from '../favorites/FavoriteButton'
 import { LOW_STOCK } from './stock'
 import styles from './ProductDetail.module.css'
 import { ProductImage } from './ProductImage'
@@ -42,9 +43,12 @@ export function ProductDetail({ produto, onAdded }: ProductDetailProps) {
 
       <div className={styles.body}>
         <span className={styles.category}>{produto.categoria}</span>
-        <h2 id={PRODUCT_DETAIL_TITLE_ID} className={styles.name}>
-          {produto.nome}
-        </h2>
+        <div className={styles.titleRow}>
+          <h2 id={PRODUCT_DETAIL_TITLE_ID} className={styles.name}>
+            {produto.nome}
+          </h2>
+          <FavoriteButton produtoId={produto.id} nome={produto.nome} />
+        </div>
         <p className={styles.description}>{produto.descricao}</p>
 
         <div className={styles.priceRow}>

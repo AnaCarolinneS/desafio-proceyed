@@ -4,6 +4,7 @@ import { cx } from '../../shared/lib/cx'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
 import { Badge } from '../../shared/ui/Badge'
 import { AddToCart } from '../cart/AddToCart'
+import { FavoriteButton } from '../favorites/FavoriteButton'
 import styles from './ProductCard.module.css'
 import { ProductImage } from './ProductImage'
 import { LOW_STOCK } from './stock'
@@ -32,28 +33,29 @@ export function ProductCard({ produto, onOpen }: ProductCardProps) {
           </button>
         </h2>
         <p className={styles.description}>{produto.descricao}</p>
-        <div className={styles.footer}>
-          <span className={styles.price}>{formatCurrency(produto.preco)}</span>
-          {!available && (
-            <Badge tone="danger" icon={Ban}>
-              Indisponível
-            </Badge>
-          )}
-          {lowStock && (
-            <Badge tone="warning" icon={Hourglass}>
-              Últimas unidades
-            </Badge>
-          )}
-          <div className={styles.action}>
-            <AddToCart produto={produto} />
-          </div>
-        </div>
       </div>
       <ProductImage
         nome={produto.nome}
         categoria={produto.categoria}
         imagemUrl={produto.imagemUrl}
       />
+      <div className={styles.footer}>
+        <span className={styles.price}>{formatCurrency(produto.preco)}</span>
+        {!available && (
+          <Badge tone="danger" icon={Ban}>
+            Indisponível
+          </Badge>
+        )}
+        {lowStock && (
+          <Badge tone="warning" icon={Hourglass}>
+            Últimas unidades
+          </Badge>
+        )}
+        <div className={styles.action}>
+          <AddToCart produto={produto} />
+        </div>
+      </div>
+      <FavoriteButton produtoId={produto.id} nome={produto.nome} className={styles.favorite} />
     </article>
   )
 }

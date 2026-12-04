@@ -1,4 +1,4 @@
-import { SearchX, UtensilsCrossed } from 'lucide-react'
+import { Heart, SearchX, UtensilsCrossed } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { Sheet } from '../../shared/ui/Sheet'
 import type { Produto } from '../../shared/api/schemas'
@@ -8,10 +8,15 @@ import { EmptyState } from '../../shared/ui/EmptyState'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { CartBar } from '../cart/CartBar'
 import { useCartDrawer } from '../cart/CartDrawerContext'
+import { Saudacao } from '../customers/Saudacao'
+import { useFavoritos } from '../favorites/favoritesStore'
+import { getTodosPedidos } from '../orders/api'
 import { getProdutos } from './api'
 import { CategoryChips } from './CategoryChips'
 import styles from './CatalogPage.module.css'
 import { filterProdutos, listCategorias } from './filterProdutos'
+import { MaisPedidos } from './MaisPedidos'
+import { rankMaisPedidos } from './rankMaisPedidos'
 import { ProductCard } from './ProductCard'
 import { ProductCardSkeleton } from './ProductCardSkeleton'
 import { PRODUCT_DETAIL_TITLE_ID, ProductDetail } from './ProductDetail'
@@ -23,24 +28,38 @@ const EMPTY: Produto[] = []
 
 export function CatalogPage() {
   const { state, retry } = useApi(getProdutos)
+  // Secundario: se falhar, a faixa some e o cardapio segue normal.
+  const { state: pedidosState } = useApi(getTodosPedidos)
   const filters = useCatalogFilters()
   // Mantem a digitacao fluida: o input atualiza na hora e a lista filtra em seguida.
   const busca = useDeferredValue(filters.busca)
   const cartDrawer = useCartDrawer()
+  const favoritos = useFavoritos()
   const [detalhe, setDetalhe] = useState<Produto | null>(null)
   const [aviso, setAviso] = useState('')
 
   const produtos = state.status === 'success' ? state.data : EMPTY
   const categorias = useMemo(() => listCategorias(produtos), [produtos])
   const visiveis = useMemo(
-    () => filterProdutos(produtos, { busca, categoria: filters.categoria }),
-    [produtos, busca, filters.categoria],
+    () =>
+      filterProdutos(produtos, {
+        busca,
+        categoria: filters.categoria,
+        somenteIds: filters.favoritos ? favoritos : undefined,
+      }),
+    [produtos, busca, filters.categoria, filters.favoritos, favoritos],
+  )
+  const maisPedidos = useMemo(
+    () =>
+      pedidosState.status === 'success' ? rankMaisPedidos(pedidosState.data, produtos) : EMPTY,
+    [pedidosState, produtos],
   )
 
   return (
     <div className={styles.layout}>
       <div>
         <div className={styles.heading}>
+          <Saudacao />
           <h1 className={styles.title}>Cardápio</h1>
           <p className={styles.subtitle}>Escolha seus pratos e monte o pedido.</p>
         </div>
@@ -51,7 +70,9 @@ export function CatalogPage() {
             <CategoryChips
               categorias={categorias}
               selected={filters.categoria}
+              favoritos={filters.favoritos}
               onSelect={filters.setCategoria}
+              onSelectFavoritos={filters.showFavoritos}
             />
           )}
         </div>
@@ -89,6 +110,9 @@ export function CatalogPage() {
 
         {state.status === 'success' && (
           <>
+            {!filters.hasFilters && maisPedidos.length > 0 && (
+              <MaisPedidos produtos={maisPedidos} onOpen={setDetalhe} />
+            )}
             <p role="status" className={styles.count}>
               {visiveis.length === 1 ? '1 produto' : `${visiveis.length} produtos`}
             </p>
@@ -100,6 +124,17 @@ export function CatalogPage() {
                   </li>
                 ))}
               </ul>
+            ) : filters.favoritos && favoritos.size === 0 && !filters.busca ? (
+              <EmptyState
+                icon={Heart}
+                title="Nenhum favorito ainda"
+                description="Toque no coração de um prato para guardá-lo aqui e achar mais rápido da próxima vez."
+                action={
+                  <Button variant="secondary" onClick={filters.clear}>
+                    Ver cardápio completo
+                  </Button>
+                }
+              />
             ) : (
               <EmptyState
                 icon={SearchX}

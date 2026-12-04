@@ -6,6 +6,7 @@ import { server } from '../../mocks/node'
 import { seedProdutos } from '../../mocks/seed'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
 import { CartProvider } from '../cart/CartProvider'
+import { saveSelectedClienteId } from '../customers/selectedCliente'
 import { DeliveryLayout } from '../../app/layouts/DeliveryLayout'
 import { CatalogPage } from './CatalogPage'
 
@@ -190,5 +191,59 @@ describe('CatalogPage', () => {
     const dialog = screen.getByRole('dialog', { name: 'Salada da horta' })
     expect(within(dialog).getByText(/não está disponível no momento/)).toBeInTheDocument()
     expect(within(dialog).queryByRole('button', { name: /^Adicionar/ })).not.toBeInTheDocument()
+  })
+
+  it('mostra os mais pedidos só sem filtros e abre o detalhe por eles', async () => {
+    const user = userEvent.setup()
+    renderCatalog()
+    const faixa = await screen.findByRole('region', { name: 'Mais pedidos' })
+    expect(within(faixa).getAllByRole('listitem')).toHaveLength(4)
+
+    await user.click(within(faixa).getByRole('button', { name: /Bruschetta de tomate/ }))
+    expect(screen.getByRole('dialog', { name: 'Bruschetta de tomate' })).toBeInTheDocument()
+  })
+
+  it('esconde os mais pedidos ao filtrar', async () => {
+    renderCatalog('/?categoria=Bebidas')
+    await screen.findByText('4 produtos')
+    expect(screen.queryByRole('region', { name: 'Mais pedidos' })).not.toBeInTheDocument()
+  })
+
+  it('segue funcionando sem a faixa se a API de pedidos falhar', async () => {
+    server.use(http.get('*/api/pedidos', () => HttpResponse.json({}, { status: 500 })))
+    renderCatalog()
+    await waitForCatalog()
+    expect(screen.queryByRole('region', { name: 'Mais pedidos' })).not.toBeInTheDocument()
+  })
+
+  it('favorita um prato e filtra pelos favoritos', async () => {
+    const user = userEvent.setup()
+    renderCatalog()
+    await waitForCatalog()
+
+    await user.click(screen.getByRole('button', { name: 'Favoritos' }))
+    expect(screen.getByText('Nenhum favorito ainda')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Ver cardápio completo' }))
+    const coracao = screen.getByRole('button', { name: 'Favoritar Pudim de leite' })
+    await user.click(coracao)
+    expect(coracao).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(screen.getByRole('button', { name: 'Favoritos' }))
+    expect(screen.getByText('1 produto')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Pudim de leite' })).toBeInTheDocument()
+  })
+
+  it('cumprimenta o cliente salvo com o endereço de entrega', async () => {
+    saveSelectedClienteId(1)
+    renderCatalog()
+    expect(await screen.findByText('Olá, Maria!')).toBeInTheDocument()
+    expect(screen.getByText(/^Entregar em /)).toBeInTheDocument()
+  })
+
+  it('sem cliente salvo, não mostra saudação', async () => {
+    renderCatalog()
+    await waitForCatalog()
+    expect(screen.queryByText(/^Olá,/)).not.toBeInTheDocument()
   })
 })

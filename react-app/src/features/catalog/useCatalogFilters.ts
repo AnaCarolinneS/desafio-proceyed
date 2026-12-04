@@ -9,6 +9,7 @@ export function useCatalogFilters() {
   const [params, setParams] = useSearchParams()
   const busca = params.get('q') ?? ''
   const categoria = params.get('categoria')
+  const favoritos = params.get('favoritos') === '1'
 
   const update = useCallback(
     (changes: Record<string, string | null>) => {
@@ -30,9 +31,15 @@ export function useCatalogFilters() {
   return {
     busca,
     categoria,
-    hasFilters: Boolean(busca || categoria),
+    favoritos,
+    hasFilters: Boolean(busca || categoria || favoritos),
     setBusca: useCallback((value: string) => update({ q: value }), [update]),
-    setCategoria: useCallback((value: string | null) => update({ categoria: value }), [update]),
-    clear: useCallback(() => update({ q: null, categoria: null }), [update]),
+    // Favoritos e categoria sao opcoes do mesmo grupo de chips: escolher uma desmarca a outra.
+    setCategoria: useCallback(
+      (value: string | null) => update({ categoria: value, favoritos: null }),
+      [update],
+    ),
+    showFavoritos: useCallback(() => update({ categoria: null, favoritos: '1' }), [update]),
+    clear: useCallback(() => update({ q: null, categoria: null, favoritos: null }), [update]),
   }
 }

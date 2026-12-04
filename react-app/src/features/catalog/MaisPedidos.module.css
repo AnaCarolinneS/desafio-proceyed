@@ -1,0 +1,153 @@
+.section {
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.title svg {
+  color: var(--color-primary);
+}
+
+.carousel {
+  position: relative;
+}
+
+/* Setas sobre as pontas da faixa, com um degrade indicando que o conteudo continua */
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.prev {
+  left: calc(var(--space-2) * -1);
+}
+
+.next {
+  right: calc(var(--space-2) * -1);
+  animation: nudge 1.4s var(--ease) 2;
+}
+
+/* Degrade na borda direita: o card cortado parece continuacao, nao layout quebrado */
+.temMais::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: calc(var(--space-4) * -1);
+  bottom: var(--space-2);
+  width: 56px;
+  background: linear-gradient(to left, var(--color-bg), transparent);
+  pointer-events: none;
+}
+
+/* Empurraozinho para a direita ao aparecer: convida a deslizar */
+@keyframes nudge {
+  50% {
+    transform: translate(4px, -50%);
+  }
+}
+
+/* Celular: faixa com rolagem horizontal; desktop: os quatro lado a lado */
+.list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 1fr);
+  gap: var(--space-3);
+  margin: 0 calc(var(--space-4) * -1);
+  padding: 0 var(--space-4) var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* Sem isso o snap ignora o padding e a faixa ja abre deslocada */
+  scroll-padding-inline: var(--space-4);
+  list-style: none;
+}
+
+.list > li {
+  scroll-snap-align: start;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover {
+  border-color: var(--color-primary);
+}
+
+.media {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  object-fit: cover;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rank {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.name {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.price {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1024px) {
+  .arrow,
+  .temMais::after {
+    display: none;
+  }
+
+  .list {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}

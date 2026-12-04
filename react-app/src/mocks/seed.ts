@@ -145,6 +145,15 @@ export const seedProdutos: Produto[] = [
     estoque: 8,
   },
 ]
+const enderecoJoao = {
+  cep: '20000-000',
+  logradouro: 'Avenida Atlântica Fictícia',
+  numero: '45',
+  bairro: 'Praia',
+  cidade: 'Rio de Janeiro',
+  uf: 'RJ',
+}
+
 const enderecoMaria = {
   cep: '01000-000',
   logradouro: 'Rua das Laranjeiras',
@@ -168,14 +177,7 @@ export const seedClientes: Cliente[] = [
     nome: 'João Teste',
     email: 'joao@exemplo.com',
     telefone: '(21) 90000-0002',
-    endereco: {
-      cep: '20000-000',
-      logradouro: 'Avenida Atlântica Fictícia',
-      numero: '45',
-      bairro: 'Praia',
-      cidade: 'Rio de Janeiro',
-      uf: 'RJ',
-    },
+    endereco: enderecoJoao,
   },
 ]
 
@@ -221,5 +223,91 @@ export const seedPedidos: Pedido[] = [
       },
     ],
     total: 95.8,
+  },
+  {
+    id: 3,
+    clienteId: 2,
+    dataCriacao: '2026-11-22T20:05:00.000Z',
+    status: 'ENTREGUE',
+    enderecoEntrega: enderecoJoao,
+    itens: [
+      {
+        produtoId: 1,
+        nomeProduto: 'Bruschetta de tomate',
+        quantidade: 2,
+        precoUnitario: 24.9,
+        subtotal: 49.8,
+      },
+      {
+        produtoId: 6,
+        nomeProduto: 'Moqueca de banana-da-terra',
+        quantidade: 1,
+        precoUnitario: 52,
+        subtotal: 52,
+      },
+      {
+        produtoId: 9,
+        nomeProduto: 'Suco de laranja natural',
+        quantidade: 2,
+        precoUnitario: 12,
+        subtotal: 24,
+      },
+    ],
+    total: 125.8,
+  },
+  {
+    id: 4,
+    clienteId: 2,
+    dataCriacao: '2026-11-30T19:30:00.000Z',
+    status: 'ENTREGUE',
+    enderecoEntrega: enderecoJoao,
+    itens: [
+      {
+        produtoId: 6,
+        nomeProduto: 'Moqueca de banana-da-terra',
+        quantidade: 2,
+        precoUnitario: 52,
+        subtotal: 104,
+      },
+      {
+        produtoId: 13,
+        nomeProduto: 'Pudim de leite',
+        quantidade: 2,
+        precoUnitario: 16.9,
+        subtotal: 33.8,
+      },
+    ],
+    total: 137.8,
+  },
+  {
+    id: 5,
+    clienteId: 1,
+    dataCriacao: '2026-12-01T13:10:00.000Z',
+    status: 'ENTREGUE',
+    enderecoEntrega: enderecoMaria,
+    itens: [
+      {
+        produtoId: 1,
+        nomeProduto: 'Bruschetta de tomate',
+        quantidade: 1,
+        precoUnitario: 24.9,
+        subtotal: 24.9,
+      },
+      {
+        produtoId: 4,
+        nomeProduto: 'Risoto de cogumelos',
+        quantidade: 1,
+        precoUnitario: 58,
+        subtotal: 58,
+      },
+      {
+        produtoId: 10,
+        nomeProduto: 'Limonada de hortelã',
+        quantidade: 1,
+        precoUnitario: 13.5,
+        subtotal: 13.5,
+      },
+    ],
+    total: 96.4,
   },
 ]

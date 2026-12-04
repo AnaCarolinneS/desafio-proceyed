@@ -1,0 +1,74 @@
+.button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.button:hover {
+  color: var(--color-primary);
+}
+
+.active {
+  color: var(--color-primary);
+}
+
+/* "Curtir": o coracao encolhe, salta e quica enquanto um anel se espalha e some.
+   Duracoes iguais para o animationend das duas partes chegar junto.
+   Com prefers-reduced-motion o global.css zera as duracoes. */
+.liked svg {
+  animation: like 600ms var(--ease);
+}
+
+.liked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid currentColor;
+  pointer-events: none;
+  animation: burst 600ms ease-out forwards;
+}
+
+@keyframes like {
+  0% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(0.6);
+  }
+  40% {
+    transform: scale(1.4);
+  }
+  60% {
+    transform: scale(0.9);
+  }
+  80% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
