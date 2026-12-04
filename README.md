@@ -216,4 +216,4 @@ Geradas no Chrome em 360 px (celular), 768 px (tablet) e 1366 px (desktop).
 
 **Uso de IA:** usei o Claude (Anthropic) como par de programação, para discutir decisões, revisar código e gerar boilerplate e testes pontuais. Todo o código foi revisado por mim.
 
-**Autoria e licença:** © 2026 Ana Carolinne Silva da Costa. Todos os direitos reservados. A avaliação técnica está autorizada; o uso comercial, inclusive pela Proceyed, depende de autorização por escrito da autora. Ver [LICENSE](LICENSE).
+**Autoria e licença:** © 2026 Ana Carolinne Silva da Costa. Todos os direitos reservados.
