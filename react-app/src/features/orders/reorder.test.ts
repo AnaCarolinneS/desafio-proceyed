@@ -1,6 +1,6 @@
 import type { Pedido, Produto } from '../../shared/api/schemas'
 import { seedPedidos, seedProdutos } from '../../mocks/seed'
-import { describeReorder, planReorder } from './reorder'
+import { describeReorder, planReorder, reorderTone } from './reorder'
 
 const produto = (id: number, changes: Partial<Produto> = {}): Produto => ({
   ...seedProdutos.find((p) => p.id === id)!,
@@ -29,6 +29,7 @@ describe('planReorder', () => {
     expect(plan.adicionar[0].produto.nome).toBe('Risoto de cogumelos')
     expect(plan.indisponiveis).toEqual(['Picanha na brasa'])
     expect(plan.limitados).toEqual(['Moqueca de banana-da-terra'])
+    expect(reorderTone(plan)).toBe('aviso')
   })
 
   it('desconta o que já está no carrinho e trata produto removido do cardápio', () => {
@@ -38,8 +39,14 @@ describe('planReorder', () => {
     expect(plan.adicionar).toEqual([])
     expect(plan.indisponiveis).toEqual(['Risoto antigo', 'Picanha'])
     expect(describeReorder(plan)).toBe(
-      'Nenhum item pôde ser adicionado. Indisponível agora: Risoto antigo e Picanha. ' +
+      'Não foi possível adicionar ao carrinho. Indisponível agora: Risoto antigo e Picanha. ' +
         'Quantidade limitada ao estoque: Moqueca de banana-da-terra.',
     )
+    expect(reorderTone(plan)).toBe('erro')
+  })
+
+  it('só é sucesso quando todos os itens entram', () => {
+    const plan = planReorder({ ...pedido, itens: [pedido.itens[0]] }, [produto(4)], { items: [] })
+    expect(reorderTone(plan)).toBe('ok')
   })
 })

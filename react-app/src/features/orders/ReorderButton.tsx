@@ -1,4 +1,4 @@
-import { ArrowRight, CircleAlert, CircleCheck, RotateCcw } from 'lucide-react'
+import { ArrowRight, CircleAlert, CircleCheck, RotateCcw, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import type { Pedido } from '../../shared/api/schemas'
 import { cx } from '../../shared/lib/cx'
@@ -7,10 +7,12 @@ import { Button } from '../../shared/ui/Button'
 import { LinkButton } from '../../shared/ui/LinkButton'
 import { useCart } from '../cart/CartContext'
 import { getProdutos } from '../catalog/api'
-import { describeReorder, planReorder } from './reorder'
+import { describeReorder, planReorder, reorderTone, type ReorderTone } from './reorder'
 import styles from './ReorderButton.module.css'
 
-type Resultado = { tipo: 'ok' | 'erro'; texto: string; adicionou: boolean }
+type Resultado = { tipo: ReorderTone; texto: string; adicionou: boolean }
+
+const ICONE = { ok: CircleCheck, aviso: TriangleAlert, erro: CircleAlert }
 
 type ReorderButtonProps = {
   pedido: Pedido
@@ -32,7 +34,7 @@ export function ReorderButton({ pedido, className }: ReorderButtonProps) {
         dispatch({ type: 'add', produto, quantidade })
       }
       setResultado({
-        tipo: 'ok',
+        tipo: reorderTone(plan),
         texto: describeReorder(plan),
         adicionou: plan.adicionar.length > 0,
       })
@@ -61,13 +63,9 @@ export function ReorderButton({ pedido, className }: ReorderButtonProps) {
       </Button>
       <div role="status" className={styles.status}>
         {resultado && (
-          <div className={cx(styles.faixa, resultado.tipo === 'erro' ? styles.erro : styles.ok)}>
+          <div className={cx(styles.faixa, styles[resultado.tipo])}>
             <p className={styles.texto}>
-              {resultado.tipo === 'erro' ? (
-                <CircleAlert size={20} aria-hidden="true" />
-              ) : (
-                <CircleCheck size={20} aria-hidden="true" />
-              )}
+              <Icone tipo={resultado.tipo} />
               {resultado.texto}
             </p>
             {resultado.adicionou && (
@@ -81,4 +79,9 @@ export function ReorderButton({ pedido, className }: ReorderButtonProps) {
       </div>
     </div>
   )
+}
+
+function Icone({ tipo }: { tipo: ReorderTone }) {
+  const Svg = ICONE[tipo]
+  return <Svg size={20} aria-hidden="true" />
 }

@@ -42,7 +42,7 @@ export function describeReorder(plan: ReorderPlan): string {
         : `${unidades} itens adicionados ao carrinho.`,
     )
   } else {
-    partes.push('Nenhum item pôde ser adicionado.')
+    partes.push('Não foi possível adicionar ao carrinho.')
   }
   if (plan.indisponiveis.length > 0) {
     partes.push(`Indisponível agora: ${lista(plan.indisponiveis)}.`)
@@ -51,4 +51,13 @@ export function describeReorder(plan: ReorderPlan): string {
     partes.push(`Quantidade limitada ao estoque: ${lista(plan.limitados)}.`)
   }
   return partes.join(' ')
+}
+
+export type ReorderTone = 'ok' | 'aviso' | 'erro'
+
+// Verde so quando tudo entrou: se faltou algo, a faixa nao pode parecer sucesso.
+export function reorderTone(plan: ReorderPlan): ReorderTone {
+  if (plan.adicionar.length === 0) return 'erro'
+  if (plan.indisponiveis.length > 0 || plan.limitados.length > 0) return 'aviso'
+  return 'ok'
 }
