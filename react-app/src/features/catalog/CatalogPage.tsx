@@ -21,6 +21,7 @@ import { ProductCard } from './ProductCard'
 import { ProductCardSkeleton } from './ProductCardSkeleton'
 import { PRODUCT_DETAIL_TITLE_ID, ProductDetail } from './ProductDetail'
 import { SearchBar } from './SearchBar'
+import { StoreHero } from './StoreHero'
 import { useCatalogFilters } from './useCatalogFilters'
 
 const SKELETON_COUNT = 6
@@ -58,11 +59,8 @@ export function CatalogPage() {
   return (
     <div className={styles.layout}>
       <div>
-        <div className={styles.heading}>
-          <Saudacao />
-          <h1 className={styles.title}>Cardápio</h1>
-          <p className={styles.subtitle}>Escolha seus pratos e monte o pedido.</p>
-        </div>
+        <StoreHero />
+        <Saudacao />
 
         <div className={styles.toolbar}>
           <SearchBar value={filters.busca} onChange={filters.setBusca} />
