@@ -6,12 +6,20 @@ import { server } from '../../mocks/node'
 import { seedProdutos } from '../../mocks/seed'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
 import { CartProvider } from '../cart/CartProvider'
+import { DeliveryLayout } from '../../app/layouts/DeliveryLayout'
 import { CatalogPage } from './CatalogPage'
 
 function renderCatalog(url = '/') {
-  const router = createMemoryRouter([{ path: '/', element: <CatalogPage /> }], {
-    initialEntries: [url],
-  })
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/',
+        element: <DeliveryLayout />,
+        children: [{ index: true, element: <CatalogPage /> }],
+      },
+    ],
+    { initialEntries: [url] },
+  )
   render(
     <CartProvider>
       <RouterProvider router={router} />
@@ -96,19 +104,52 @@ describe('CatalogPage', () => {
     const user = userEvent.setup()
     renderCatalog()
     await waitForCatalog()
-    const carrinho = screen.getByRole('complementary', { name: 'Carrinho' })
-    expect(within(carrinho).getByText('Seu carrinho está vazio.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Carrinho vazio' }))
+    const vazio = screen.getByRole('dialog', { name: 'Carrinho' })
+    expect(within(vazio).getByText('Seu carrinho está vazio.')).toBeInTheDocument()
+    await user.click(within(vazio).getByRole('button', { name: 'Fechar carrinho' }))
 
     await user.click(
       screen.getByRole('button', { name: 'Adicionar Risoto de cogumelos ao carrinho' }),
     )
-    const aumentar = screen.getAllByRole('button', { name: 'Aumentar Risoto de cogumelos' })[0]
+    const aumentar = screen.getByRole('button', { name: 'Aumentar Risoto de cogumelos' })
     expect(aumentar).toHaveFocus()
     await user.click(aumentar)
 
     // 2 x R$ 58,00. O Intl usa espaco inseparavel; o matcher normaliza so o texto recebido.
     const total = formatCurrency(116).replace(/\s/g, ' ')
-    expect(carrinho).toHaveTextContent(`2 unidadesTotal${total}`)
+    await user.click(screen.getByRole('button', { name: 'Carrinho, 2 itens' }))
+    expect(screen.getByRole('dialog', { name: 'Carrinho' })).toHaveTextContent(
+      `2 unidadesTotal${total}`,
+    )
+  })
+
+  it('no desktop, abre a aba do carrinho ao adicionar', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal('matchMedia', (media: string) => ({ matches: true, media }))
+    renderCatalog()
+    await waitForCatalog()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Adicionar Risoto de cogumelos ao carrinho' }),
+    )
+    expect(screen.getByRole('dialog', { name: 'Carrinho' })).toHaveTextContent(
+      'Risoto de cogumelos',
+    )
+    vi.unstubAllGlobals()
+  })
+
+  it('no celular, adicionar não abre o carrinho: a barra do rodapé mostra o total', async () => {
+    const user = userEvent.setup()
+    renderCatalog()
+    await waitForCatalog()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Adicionar Risoto de cogumelos ao carrinho' }),
+    )
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /1 item\s*Ver carrinho/ })).toBeInTheDocument()
   })
 
   it('não oferece adicionar produto indisponível', async () => {
@@ -137,8 +178,7 @@ describe('CatalogPage', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByText('2 × Risoto de cogumelos adicionado ao carrinho.')).toBeInTheDocument()
-    const carrinho = screen.getByRole('complementary', { name: 'Carrinho' })
-    expect(carrinho).toHaveTextContent('2 unidades')
+    expect(screen.getByRole('button', { name: 'Carrinho, 2 itens' })).toBeInTheDocument()
   })
 
   it('mostra no detalhe que o produto está indisponível, sem botão de adicionar', async () => {

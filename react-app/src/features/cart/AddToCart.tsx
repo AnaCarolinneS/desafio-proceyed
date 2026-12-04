@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import type { Produto } from '../../shared/api/schemas'
 import { Button } from '../../shared/ui/Button'
 import { useCart } from './CartContext'
+import { useCartDrawer } from './CartDrawerContext'
 import { Stepper } from './Stepper'
 
 type AddToCartProps = {
@@ -11,6 +12,7 @@ type AddToCartProps = {
 
 export function AddToCart({ produto }: AddToCartProps) {
   const { state, dispatch } = useCart()
+  const drawer = useCartDrawer()
   const quantidade = state.items.find((item) => item.produtoId === produto.id)?.quantidade ?? 0
   const inCart = quantidade > 0
 
@@ -36,6 +38,7 @@ export function AddToCart({ produto }: AddToCartProps) {
         onClick={() => {
           userChanged.current = true
           dispatch({ type: 'add', produto })
+          drawer.notifyAdded()
         }}
       >
         <Plus size={18} aria-hidden="true" />

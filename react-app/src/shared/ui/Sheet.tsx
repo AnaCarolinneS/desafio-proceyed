@@ -6,13 +6,23 @@ type SheetProps = {
   open: boolean
   onClose: () => void
   closeLabel: string
+  // Desktop: aba lateral a direita em vez de modal centralizado
+  side?: boolean
   children: ReactNode
 } & ({ label: string; labelledBy?: never } | { labelledBy: string; label?: never })
 
 // <dialog> nativo com showModal(): prende o foco, fecha no Esc e devolve o foco
 // ao botao que abriu, sem precisar de biblioteca. Sobe do rodape no celular e
 // vira modal centralizado a partir do tablet.
-export function Sheet({ open, onClose, closeLabel, label, labelledBy, children }: SheetProps) {
+export function Sheet({
+  open,
+  onClose,
+  closeLabel,
+  side = false,
+  label,
+  labelledBy,
+  children,
+}: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -27,7 +37,7 @@ export function Sheet({ open, onClose, closeLabel, label, labelledBy, children }
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={ref}
-      className={styles.sheet}
+      className={side ? `${styles.sheet} ${styles.side}` : styles.sheet}
       aria-label={label}
       aria-labelledby={labelledBy}
       onClose={onClose}

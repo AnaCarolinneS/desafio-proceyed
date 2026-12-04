@@ -7,9 +7,7 @@ import { Button } from '../../shared/ui/Button'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { CartBar } from '../cart/CartBar'
-import { CartDrawer } from '../cart/CartDrawer'
-import { CartSummary } from '../cart/CartSummary'
-import { CheckoutLink } from '../cart/CheckoutLink'
+import { useCartDrawer } from '../cart/CartDrawerContext'
 import { getProdutos } from './api'
 import { CategoryChips } from './CategoryChips'
 import styles from './CatalogPage.module.css'
@@ -28,7 +26,7 @@ export function CatalogPage() {
   const filters = useCatalogFilters()
   // Mantem a digitacao fluida: o input atualiza na hora e a lista filtra em seguida.
   const busca = useDeferredValue(filters.busca)
-  const [cartOpen, setCartOpen] = useState(false)
+  const cartDrawer = useCartDrawer()
   const [detalhe, setDetalhe] = useState<Produto | null>(null)
   const [aviso, setAviso] = useState('')
 
@@ -41,7 +39,7 @@ export function CatalogPage() {
 
   return (
     <div className={styles.layout}>
-      <div className={styles.catalog}>
+      <div>
         <div className={styles.heading}>
           <h1 className={styles.title}>Cardápio</h1>
           <p className={styles.subtitle}>Escolha seus pratos e monte o pedido.</p>
@@ -122,10 +120,6 @@ export function CatalogPage() {
         )}
       </div>
 
-      <aside className={styles.side} aria-label="Carrinho">
-        <CartSummary action={<CheckoutLink />} />
-      </aside>
-
       <Sheet
         open={detalhe !== null}
         onClose={() => setDetalhe(null)}
@@ -138,6 +132,7 @@ export function CatalogPage() {
             onAdded={(produto, quantidade) => {
               setDetalhe(null)
               setAviso(`${quantidade} × ${produto.nome} adicionado ao carrinho.`)
+              cartDrawer.notifyAdded()
             }}
           />
         )}
@@ -147,8 +142,7 @@ export function CatalogPage() {
         {aviso}
       </p>
 
-      <CartBar onOpen={() => setCartOpen(true)} />
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <CartBar onOpen={cartDrawer.open} />
     </div>
   )
 }

@@ -9,7 +9,7 @@ type CartDrawerProps = {
 
 export function CartDrawer({ open, onClose }: CartDrawerProps) {
   return (
-    <Sheet open={open} onClose={onClose} label="Carrinho" closeLabel="Fechar carrinho">
+    <Sheet open={open} onClose={onClose} label="Carrinho" closeLabel="Fechar carrinho" side>
       <CartSummary action={<CheckoutLink />} />
     </Sheet>
   )

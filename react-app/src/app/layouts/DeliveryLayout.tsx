@@ -1,12 +1,14 @@
 import { ReceiptText } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
+import { CartButton } from '../../features/cart/CartButton'
+import { CartDrawerProvider } from '../../features/cart/CartDrawerProvider'
 import styles from './DeliveryLayout.module.css'
 
 export const RESTAURANT_NAME = 'Cozinha da Vila'
 
 export function DeliveryLayout() {
   return (
-    <>
+    <CartDrawerProvider>
       <a href="#conteudo" className={`${styles.skipLink} no-print`}>
         Pular para o conteúdo
       </a>
@@ -15,17 +17,18 @@ export function DeliveryLayout() {
           <Link to="/" className={styles.brand}>
             {RESTAURANT_NAME}
           </Link>
-          <nav aria-label="Principal">
+          <nav aria-label="Principal" className={styles.nav}>
             <NavLink to="/pedidos" className={styles.navLink}>
               <ReceiptText size={20} aria-hidden="true" />
-              Meus pedidos
+              <span className={styles.navLabel}>Meus pedidos</span>
             </NavLink>
+            <CartButton />
           </nav>
         </div>
       </header>
       <main id="conteudo" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
-    </>
+    </CartDrawerProvider>
   )
 }
