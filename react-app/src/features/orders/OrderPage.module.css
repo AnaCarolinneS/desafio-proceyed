@@ -168,9 +168,23 @@
 }
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: var(--space-2);
+  width: 100%;
+}
+
+/* O wrapper do "Pedir de novo" some do layout: o botao vira uma celula da grade
+   e a mensagem de resultado ocupa a linha inteira no fim (order no ReorderButton).
+   Seletor composto para vencer o display: flex do proprio ReorderButton. */
+.actions .reorderSlot {
+  display: contents;
+}
+
+@media (min-width: 600px) {
+  .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Comprovante impresso: so o recibo, sem moldura nem sombra, ocupando a folha */

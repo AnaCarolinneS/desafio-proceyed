@@ -10,9 +10,66 @@
 }
 
 .status {
-  font-size: var(--text-sm);
+  order: 1;
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.faixa {
+  --tom: var(--color-success);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--tom) 35%, transparent);
+  border-left: 4px solid var(--tom);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--tom) 12%, var(--color-surface));
+  animation: surgir 0.25s ease-out;
+}
+
+.ok {
+  --tom: var(--color-success);
 }
 
 .erro {
-  color: var(--color-danger);
+  --tom: var(--color-danger);
+}
+
+.texto {
+  display: inline-flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.texto svg {
+  flex-shrink: 0;
+  color: var(--tom);
+}
+
+.finalizar {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 600px) {
+  .finalizar {
+    flex: 0 0 auto;
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faixa {
+    animation: none;
+  }
 }

@@ -1,4 +1,4 @@
-import { CircleCheck, Printer } from 'lucide-react'
+import { CircleCheck, Printer, ReceiptText, UtensilsCrossed } from 'lucide-react'
 import { useCallback } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { useApi } from '../../shared/api/useApi'
@@ -148,17 +148,21 @@ export function OrderPage() {
         </table>
       </article>
 
-      {pedido.status !== 'CANCELADO' && <ReorderButton pedido={pedido} />}
-
+      {/* Acoes do pedido em cima, navegacao embaixo; mesma largura para alinharem em grade */}
       <div className={`${styles.actions} no-print`}>
+        {pedido.status !== 'CANCELADO' && (
+          <ReorderButton pedido={pedido} className={styles.reorderSlot} />
+        )}
         <Button onClick={() => window.print()}>
           <Printer size={18} aria-hidden="true" />
           Imprimir comprovante
         </Button>
         <LinkButton to="/pedidos" variant="secondary">
+          <ReceiptText size={18} aria-hidden="true" />
           Meus pedidos
         </LinkButton>
-        <LinkButton to="/" variant="ghost">
+        <LinkButton to="/" variant="secondary">
+          <UtensilsCrossed size={18} aria-hidden="true" />
           Voltar ao cardápio
         </LinkButton>
       </div>

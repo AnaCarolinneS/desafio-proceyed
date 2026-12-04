@@ -1,6 +1,7 @@
-import { RotateCcw } from 'lucide-react'
+import { ArrowRight, CircleAlert, CircleCheck, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import type { Pedido } from '../../shared/api/schemas'
+import { cx } from '../../shared/lib/cx'
 import { ApiError } from '../../shared/api/httpClient'
 import { Button } from '../../shared/ui/Button'
 import { LinkButton } from '../../shared/ui/LinkButton'
@@ -11,7 +12,12 @@ import styles from './ReorderButton.module.css'
 
 type Resultado = { tipo: 'ok' | 'erro'; texto: string; adicionou: boolean }
 
-export function ReorderButton({ pedido }: { pedido: Pedido }) {
+type ReorderButtonProps = {
+  pedido: Pedido
+  className?: string
+}
+
+export function ReorderButton({ pedido, className }: ReorderButtonProps) {
   const { state, dispatch } = useCart()
   const [loading, setLoading] = useState(false)
   const [resultado, setResultado] = useState<Resultado | null>(null)
@@ -43,7 +49,7 @@ export function ReorderButton({ pedido }: { pedido: Pedido }) {
   }
 
   return (
-    <div className={`${styles.reorder} no-print`}>
+    <div className={cx(styles.reorder, 'no-print', className)}>
       <Button
         variant="secondary"
         onClick={pedirDeNovo}
@@ -55,14 +61,22 @@ export function ReorderButton({ pedido }: { pedido: Pedido }) {
       </Button>
       <div role="status" className={styles.status}>
         {resultado && (
-          <>
-            <p className={resultado.tipo === 'erro' ? styles.erro : undefined}>{resultado.texto}</p>
+          <div className={cx(styles.faixa, resultado.tipo === 'erro' ? styles.erro : styles.ok)}>
+            <p className={styles.texto}>
+              {resultado.tipo === 'erro' ? (
+                <CircleAlert size={20} aria-hidden="true" />
+              ) : (
+                <CircleCheck size={20} aria-hidden="true" />
+              )}
+              {resultado.texto}
+            </p>
             {resultado.adicionou && (
-              <LinkButton to="/checkout" variant="ghost">
+              <LinkButton to="/checkout" className={styles.finalizar}>
                 Revisar e finalizar
+                <ArrowRight size={18} aria-hidden="true" />
               </LinkButton>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>
