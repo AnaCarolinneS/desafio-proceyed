@@ -7,7 +7,12 @@ Delivery de um restaurante único (fictício), pensado primeiro para o celular.
 | [`/react-app`](react-app)       | Jornada completa em React + TypeScript: cardápio, busca e filtros, detalhe, carrinho, cadastro, finalização, comprovante e histórico. |
 | [`/menu-html-js`](menu-html-js) | Cardápio independente em HTML5, CSS3 e JavaScript puro, com dados em JSON local.                                                      |
 
-**Demonstração:** [React](https://anacarolinnes.github.io/desafio-proceyed/) · [HTML/CSS/JS](https://anacarolinnes.github.io/desafio-proceyed/menu-html-js/)
+## Demonstração online
+
+| Entrega                 | Link                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Aplicação React         | [anacarolinnes.github.io/desafio-proceyed](https://anacarolinnes.github.io/desafio-proceyed/)                           |
+| Cardápio em HTML/CSS/JS | [anacarolinnes.github.io/desafio-proceyed/menu-html-js](https://anacarolinnes.github.io/desafio-proceyed/menu-html-js/) |
 
 > A aplicação React usa um **mock da API (MSW)** com o mesmo contrato da spec, já que nenhuma API Spring foi fornecida. Ver [API e modo mock](#api-e-modo-mock).
 
