@@ -43,15 +43,17 @@ function favoriteButton(produto, ativo) {
   )
 }
 
-function productImage(produto) {
+// decorative: quando o nome ja aparece ao lado (ex.: no pedido), o alt fica vazio
+// para o leitor de tela nao repetir o nome.
+function productImage(produto, { className = 'card-media', decorative = false } = {}) {
   if (!produto.imagem) {
-    return el('div', { className: 'card-media', attrs: { 'aria-hidden': 'true' } }, [icon('dish')])
+    return el('div', { className, attrs: { 'aria-hidden': 'true' } }, [icon('dish')])
   }
   const img = el('img', {
-    className: 'card-media',
+    className,
     attrs: {
       src: produto.imagem,
-      alt: produto.nome,
+      alt: decorative ? '' : produto.nome,
       width: 320,
       height: 240,
       loading: 'lazy',
@@ -59,9 +61,11 @@ function productImage(produto) {
     },
   })
   // Imagem quebrada vira o mesmo placeholder, sem icone de erro do navegador
-  img.addEventListener('error', () => img.replaceWith(productImage({ ...produto, imagem: null })), {
-    once: true,
-  })
+  img.addEventListener(
+    'error',
+    () => img.replaceWith(productImage({ ...produto, imagem: null }, { className, decorative })),
+    { once: true },
+  )
   return img
 }
 
@@ -253,6 +257,7 @@ export function renderCart(container, cart) {
     { className: 'order-list' },
     linhas.map(({ produto, quantidade, subtotal }) =>
       el('li', { className: 'order-item' }, [
+        productImage(produto, { className: 'order-thumb', decorative: true }),
         el('span', { className: 'order-name', text: produto.nome }, [
           el('span', { className: 'order-unit', text: `${formatCurrency(produto.preco)} cada` }),
         ]),

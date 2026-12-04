@@ -727,7 +727,10 @@ h1 {
 
 .order-item {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'thumb name subtotal'
+    'thumb stepper stepper';
   align-items: center;
   gap: var(--space-2);
   padding-bottom: var(--space-3);
@@ -735,10 +738,30 @@ h1 {
 }
 
 .order-item .stepper {
+  grid-area: stepper;
   justify-self: start;
 }
 
+.order-thumb {
+  display: grid;
+  grid-area: thumb;
+  place-items: center;
+  align-self: start;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+
+.order-thumb svg {
+  width: 22px;
+  height: 22px;
+}
+
 .order-name {
+  grid-area: name;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -752,6 +775,7 @@ h1 {
 }
 
 .order-subtotal {
+  grid-area: subtotal;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
