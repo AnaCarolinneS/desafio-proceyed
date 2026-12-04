@@ -9,3 +9,6 @@ export const getCliente = (id: number, signal?: AbortSignal) =>
 
 export const createCliente = (input: ClienteInput, signal?: AbortSignal) =>
   request('/api/clientes', clienteSchema, { method: 'POST', body: input, signal })
+
+export const updateCliente = (id: number, input: ClienteInput, signal?: AbortSignal) =>
+  request(`/api/clientes/${id}`, clienteSchema, { method: 'PUT', body: input, signal })

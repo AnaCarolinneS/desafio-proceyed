@@ -52,9 +52,24 @@ describe('OrdersPage', () => {
     renderAt('/pedidos')
     await screen.findAllByRole('link', { name: /Pedido nº 5/ })
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Pedidos de' }), 'João Teste')
+    expect(screen.getByText('Maria Exemplo')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Trocar perfil' }))
+    const dialog = screen.getByRole('dialog', { name: 'Quem está pedindo?' })
+    await user.click(await within(dialog).findByRole('radio', { name: /João Teste/ }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(await screen.findByRole('link', { name: /Pedido nº 4/ })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Pedido nº 5/ })).not.toBeInTheDocument()
+    expect(screen.getByText('João Teste')).toBeInTheDocument()
+  })
+
+  it('sem perfil salvo, escolhe um pelo estado vazio', async () => {
+    const user = userEvent.setup()
+    renderAt('/pedidos')
+    await user.click(await screen.findByRole('button', { name: 'Escolher perfil' }))
+    const dialog = screen.getByRole('dialog', { name: 'Quem está pedindo?' })
+    await user.click(await within(dialog).findByRole('radio', { name: /Maria Exemplo/ }))
+    expect(await screen.findByRole('link', { name: /Pedido nº 5/ })).toBeInTheDocument()
   })
 
   it('mostra o estado vazio quando o cliente ainda não pediu', async () => {

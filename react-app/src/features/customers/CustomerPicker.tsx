@@ -12,9 +12,14 @@ import { formatEndereco } from './formatEndereco'
 type CustomerPickerProps = {
   selectedId: number | null
   onSelect: (id: number) => void
+  legend?: string
 }
 
-export function CustomerPicker({ selectedId, onSelect }: CustomerPickerProps) {
+export function CustomerPicker({
+  selectedId,
+  onSelect,
+  legend = 'Escolha quem vai receber o pedido',
+}: CustomerPickerProps) {
   const { state, retry } = useApi(getClientes)
   const [creating, setCreating] = useState(false)
 
@@ -46,7 +51,7 @@ export function CustomerPicker({ selectedId, onSelect }: CustomerPickerProps) {
     return (
       <CustomerForm
         onCancel={clientes.length > 0 ? () => setCreating(false) : undefined}
-        onCreated={(cliente) => {
+        onSaved={(cliente) => {
           setCreating(false)
           onSelect(cliente.id)
           retry()
@@ -58,7 +63,7 @@ export function CustomerPicker({ selectedId, onSelect }: CustomerPickerProps) {
   return (
     <div className={styles.picker}>
       <fieldset className={styles.list}>
-        <legend className="visually-hidden">Escolha quem vai receber o pedido</legend>
+        <legend className="visually-hidden">{legend}</legend>
         {clientes.map((cliente) => (
           <label key={cliente.id} className={styles.option}>
             <input

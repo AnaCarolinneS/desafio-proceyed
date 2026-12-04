@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { ClienteInput } from '../../shared/api/schemas'
+import type { Cliente, ClienteInput } from '../../shared/api/schemas'
 
 const obrigatorio = (campo: string) => z.string().trim().min(1, `Informe ${campo}.`)
 
@@ -47,4 +47,8 @@ export function toClienteInput(values: ClienteFormValues): ClienteInput {
       ...(complemento ? { complemento } : {}),
     },
   }
+}
+
+export function fromCliente({ nome, telefone, email, endereco }: Cliente): ClienteFormValues {
+  return { nome, telefone, email, ...endereco, complemento: endereco.complemento ?? '' }
 }

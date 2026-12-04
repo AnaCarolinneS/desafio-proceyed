@@ -5,21 +5,24 @@ import { ApiError } from '../../shared/api/httpClient'
 import type { Cliente } from '../../shared/api/schemas'
 import { Button } from '../../shared/ui/Button'
 import { TextField } from '../../shared/ui/TextField'
-import { createCliente } from './api'
+import { createCliente, updateCliente } from './api'
 import {
   clienteFormSchema,
   emptyClienteForm,
+  fromCliente,
   toClienteInput,
   type ClienteFormValues,
 } from './clienteForm'
 import styles from './CustomerForm.module.css'
 
 type CustomerFormProps = {
-  onCreated: (cliente: Cliente) => void
+  /** Com cliente, o formulario edita (PUT); sem, cadastra (POST). */
+  cliente?: Cliente
+  onSaved: (cliente: Cliente) => void
   onCancel?: () => void
 }
 
-export function CustomerForm({ onCreated, onCancel }: CustomerFormProps) {
+export function CustomerForm({ cliente, onSaved, onCancel }: CustomerFormProps) {
   const [formError, setFormError] = useState<string | null>(null)
   const {
     register,
@@ -28,14 +31,15 @@ export function CustomerForm({ onCreated, onCancel }: CustomerFormProps) {
     formState: { errors, isSubmitting },
   } = useForm<ClienteFormValues>({
     resolver: zodResolver(clienteFormSchema),
-    defaultValues: emptyClienteForm,
+    defaultValues: cliente ? fromCliente(cliente) : emptyClienteForm,
     mode: 'onTouched',
   })
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null)
     try {
-      onCreated(await createCliente(toClienteInput(values)))
+      const input = toClienteInput(values)
+      onSaved(await (cliente ? updateCliente(cliente.id, input) : createCliente(input)))
     } catch (error) {
       const message = error instanceof ApiError ? error.message : 'Não foi possível salvar.'
       if (error instanceof ApiError && error.status === 409) {
@@ -146,7 +150,7 @@ export function CustomerForm({ onCreated, onCancel }: CustomerFormProps) {
           </Button>
         )}
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Salvando…' : 'Salvar cadastro'}
+          {isSubmitting ? 'Salvando…' : cliente ? 'Salvar alterações' : 'Salvar cadastro'}
         </Button>
       </div>
     </form>

@@ -1,0 +1,22 @@
+.title {
+  margin-bottom: var(--space-4);
+  padding-right: var(--space-6);
+  font-size: var(--text-xl);
+}
+
+.dados {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+}
+
+.dados dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.dados dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

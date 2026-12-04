@@ -1,5 +1,5 @@
 import { ChevronRight, ReceiptText, UserRound } from 'lucide-react'
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import type { Pedido } from '../../shared/api/schemas'
 import { useApi } from '../../shared/api/useApi'
@@ -11,7 +11,8 @@ import { ErrorState } from '../../shared/ui/ErrorState'
 import { LinkButton } from '../../shared/ui/LinkButton'
 import { Skeleton } from '../../shared/ui/Skeleton'
 import { getClientes } from '../customers/api'
-import { readSelectedClienteId, saveSelectedClienteId } from '../customers/selectedCliente'
+import { readSelectedClienteId } from '../customers/selectedCliente'
+import { TrocarPerfil } from '../customers/TrocarPerfil'
 import { getPedidos } from './api'
 import styles from './OrdersPage.module.css'
 import { ReorderButton } from './ReorderButton'
@@ -22,7 +23,6 @@ const newestFirst = (a: Pedido, b: Pedido) => b.dataCriacao.localeCompare(a.data
 export function OrdersPage() {
   const clientes = useApi(getClientes)
   const [clienteId, setClienteId] = useState(readSelectedClienteId)
-  const selectId = useId()
 
   const fetchPedidos = useCallback(
     async (signal: AbortSignal) => (await getPedidos(clienteId!, signal)).sort(newestFirst),
@@ -30,38 +30,32 @@ export function OrdersPage() {
   )
   const pedidos = useApi(clienteId === null ? null : fetchPedidos)
 
+  const clienteAtual =
+    clientes.state.status === 'success'
+      ? clientes.state.data.find((cliente) => cliente.id === clienteId)
+      : undefined
+
   function changeCliente(id: number) {
     setClienteId(id)
-    saveSelectedClienteId(id)
+    // Perfil recem-cadastrado ainda nao esta na lista carregada
+    if (clientes.state.status === 'success' && !clientes.state.data.some((c) => c.id === id)) {
+      clientes.retry()
+    }
   }
 
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Meus pedidos</h1>
 
-      {clientes.state.status === 'success' && (
+      {clienteAtual && clienteId !== null && (
         <div className={styles.cliente}>
-          <label htmlFor={selectId} className={styles.label}>
+          <p className={styles.label}>
             <UserRound size={18} aria-hidden="true" />
-            Pedidos de
-          </label>
-          <select
-            id={selectId}
-            className={styles.select}
-            value={clienteId ?? ''}
-            onChange={(event) => changeCliente(Number(event.target.value))}
-          >
-            {clienteId === null && (
-              <option value="" disabled>
-                Escolha um cliente
-              </option>
-            )}
-            {clientes.state.data.map((cliente) => (
-              <option key={cliente.id} value={cliente.id}>
-                {cliente.nome}
-              </option>
-            ))}
-          </select>
+            <span>
+              Pedidos de <strong>{clienteAtual.nome}</strong>
+            </span>
+          </p>
+          <TrocarPerfil clienteId={clienteId} onChange={changeCliente} />
         </div>
       )}
 
@@ -77,7 +71,15 @@ export function OrdersPage() {
         <EmptyState
           icon={ReceiptText}
           title="Escolha um cliente"
-          description="Selecione acima de quem são os pedidos que você quer ver."
+          description="Escolha o seu perfil para ver os pedidos feitos com ele."
+          action={
+            <TrocarPerfil
+              clienteId={null}
+              onChange={changeCliente}
+              label="Escolher perfil"
+              variant="primary"
+            />
+          }
         />
       )}
 

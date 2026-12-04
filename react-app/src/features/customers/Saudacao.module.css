@@ -1,21 +1,75 @@
+/* Cartao proprio, separado do titulo: e informacao de entrega, nao parte do cabecalho da pagina */
 .saudacao {
-  margin-bottom: var(--space-2);
+  position: relative;
+  margin-bottom: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
-.nome {
-  font-weight: 600;
+/* O cartao inteiro abre os dados; o "Trocar perfil" fica por cima, no canto */
+.abrir {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.abrir:hover {
+  background: var(--color-surface-2);
+}
+
+.icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
   color: var(--color-primary);
 }
 
-.endereco {
-  display: flex;
-  align-items: flex-start;
+.abrir:hover .icone {
+  background: var(--color-surface);
+}
+
+.texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  /* Reserva o espaco do "Trocar perfil" na linha do nome */
+  padding-right: 6.5rem;
+}
+
+.nome {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-1);
+  font-weight: 700;
+}
+
+.nome svg {
+  color: var(--color-text-muted);
+}
+
+.endereco {
+  margin-right: -6.5rem;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
-.endereco svg {
-  flex: none;
-  margin-top: 2px;
+.trocar {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
 }
