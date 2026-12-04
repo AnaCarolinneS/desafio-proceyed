@@ -139,9 +139,9 @@ Todos os dados são fictícios. Os arquivos do mock ficam isolados em `react-app
 
 Diferenciais (RF-12):
 
-- **Favoritos:** um coração em cada prato, com animação de "curtir". Os favoritos ficam salvos e podem ser filtrados por um chip próprio.
+- **Favoritos:** um coração em cada prato, com animação de "curtir". Os favoritos ficam salvos e podem ser filtrados por um chip próprio ou pelo coração no topo da página.
 - **Mais pedidos:** ranking calculado a partir dos pedidos que não foram cancelados. Mostra só o que pode ser comprado agora e some quando há filtro ativo.
-- **Pedir de novo:** repete um pedido antigo usando preço e estoque atuais. Avisa o que ficou de fora ("Indisponível agora: Picanha na brasa") e o que foi limitado pelo estoque.
+- **Pedir de novo:** repete um pedido antigo usando preço e estoque atuais. Avisa o que ficou de fora ("Indisponível agora: Picanha na brasa") e o que foi limitado pelo estoque. A faixa só fica verde quando tudo entrou: fica âmbar se entrou só uma parte e vermelha se nada pôde ser adicionado.
 - **Saudação personalizada:** "Olá, Maria! Entregar em …" para quem já fez um pedido antes. Tocar no cartão mostra os dados do cliente e permite editá-los (`PUT /api/clientes/{id}`); "Trocar perfil" alterna entre clientes, também em "Meus pedidos".
 - **Animações discretas:** contador do carrinho, entrada da barra inferior, confirmação do pedido e coração. Todas são desligadas com `prefers-reduced-motion`.
 
@@ -317,7 +317,7 @@ Um único helper `el()` cria todos os elementos, sempre com `textContent`. Os ev
 
 ## Testes e qualidade
 
-**84 testes** (Vitest + React Testing Library), todos passando, além de ESLint, checagem de tipos e Prettier sem avisos. Os testes cobrem:
+**86 testes** (Vitest + React Testing Library), todos passando, além de ESLint, checagem de tipos e Prettier sem avisos. Os testes cobrem:
 
 - **Regras puras:** reducer do carrinho (limites de estoque, quantidade inválida, totais em centavos), filtros, ranking de mais pedidos, planejamento do "pedir de novo", formatação em R$ e leitura segura do `localStorage`.
 - **Infraestrutura:** httpClient (timeout x cancelamento, erro de rede, resposta fora do contrato, mensagem do corpo de erro), `useApi` (cancelamento e retry), regras do mock (recálculo de preço, 409 de estoque).
