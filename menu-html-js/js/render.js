@@ -84,12 +84,15 @@ function productCard(produto, noPedido, favorito) {
 
   if (!disponivel) {
     footer.append(
-      el('span', { className: 'badge' }, [icon('ban'), el('span', { text: 'Indisponível' })]),
+      el('span', { className: 'badge card-status' }, [
+        icon('ban'),
+        el('span', { text: 'Indisponível' }),
+      ]),
     )
   } else {
     if (produto.estoque <= LOW_STOCK) {
       footer.append(
-        el('span', { className: 'badge is-warning', text: `Restam ${produto.estoque}` }),
+        el('span', { className: 'badge is-warning card-stock', text: `Restam ${produto.estoque}` }),
       )
     }
     const estado = addButtonState(produto, noPedido)

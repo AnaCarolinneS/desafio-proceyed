@@ -94,23 +94,63 @@
     },
     {
       "id": 11,
-      "nome": "Água com gás",
-      "descricao": "Garrafa 500 ml.",
-      "preco": 6.5,
+      "nome": "Água com gás Perrier",
+      "descricao": "Garrafa de vidro 330 ml.",
+      "preco": 9.9,
       "categoria": "Bebidas",
-      "imagem": null,
+      "imagem": "images/agua-perrier.webp",
       "disponivel": true,
-      "estoque": 60
+      "estoque": 40
+    },
+    {
+      "id": 16,
+      "nome": "Água com gás Mineragua",
+      "descricao": "Garrafa de vidro 355 ml.",
+      "preco": 8.5,
+      "categoria": "Bebidas",
+      "imagem": "images/agua-mineragua.webp",
+      "disponivel": true,
+      "estoque": 30
     },
     {
       "id": 12,
-      "nome": "Refrigerante lata",
-      "descricao": "350 ml.",
+      "nome": "Coca-Cola lata",
+      "descricao": "Lata 350 ml.",
       "preco": 7.9,
       "categoria": "Bebidas",
-      "imagem": null,
+      "imagem": "images/coca-cola-lata.webp",
       "disponivel": true,
       "estoque": 45
+    },
+    {
+      "id": 17,
+      "nome": "Coca-Cola Zero lata",
+      "descricao": "Sem açúcar. Lata 350 ml.",
+      "preco": 7.9,
+      "categoria": "Bebidas",
+      "imagem": "images/coca-cola-zero-lata.webp",
+      "disponivel": true,
+      "estoque": 30
+    },
+    {
+      "id": 18,
+      "nome": "Sprite lata",
+      "descricao": "Lata 350 ml.",
+      "preco": 6.9,
+      "categoria": "Bebidas",
+      "imagem": "images/sprite-lata.webp",
+      "disponivel": true,
+      "estoque": 25
+    },
+    {
+      "id": 19,
+      "nome": "Pepsi lata",
+      "descricao": "Lata 350 ml.",
+      "preco": 6.9,
+      "categoria": "Bebidas",
+      "imagem": "images/pepsi-lata.webp",
+      "disponivel": true,
+      "estoque": 4
     },
     {
       "id": 13,
@@ -138,7 +178,7 @@
       "descricao": "Taça individual.",
       "preco": 14.5,
       "categoria": "Sobremesas",
-      "imagem": null,
+      "imagem": "images/mousse-maracuja.webp",
       "disponivel": true,
       "estoque": 8
     }
