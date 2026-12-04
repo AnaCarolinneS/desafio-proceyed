@@ -148,12 +148,13 @@ export function renderMaisPedidos(container, produtos, quantidadeNoPedido) {
     produtos.map((produto, index) => {
       const estado = addButtonState(produto, quantidadeNoPedido(produto.id))
       return el('li', { className: 'top-item' }, [
-        el('span', {
-          className: 'top-rank',
-          text: `${index + 1}º`,
-          attrs: { 'aria-hidden': 'true' },
-        }),
+        productImage(produto, { className: 'top-thumb', decorative: true }),
         el('span', { className: 'top-info' }, [
+          el('span', {
+            className: 'top-rank',
+            text: `${index + 1}º`,
+            attrs: { 'aria-hidden': 'true' },
+          }),
           el('span', { className: 'top-name', text: produto.nome }),
           el('span', { className: 'price', text: formatCurrency(produto.preco) }),
         ]),
