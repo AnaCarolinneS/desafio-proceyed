@@ -1,5 +1,6 @@
 import { SearchX, UtensilsCrossed } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
+import { Sheet } from '../../shared/ui/Sheet'
 import type { Produto } from '../../shared/api/schemas'
 import { useApi } from '../../shared/api/useApi'
 import { Button } from '../../shared/ui/Button'
@@ -15,6 +16,7 @@ import styles from './CatalogPage.module.css'
 import { filterProdutos, listCategorias } from './filterProdutos'
 import { ProductCard } from './ProductCard'
 import { ProductCardSkeleton } from './ProductCardSkeleton'
+import { PRODUCT_DETAIL_TITLE_ID, ProductDetail } from './ProductDetail'
 import { SearchBar } from './SearchBar'
 import { useCatalogFilters } from './useCatalogFilters'
 
@@ -27,6 +29,8 @@ export function CatalogPage() {
   // Mantem a digitacao fluida: o input atualiza na hora e a lista filtra em seguida.
   const busca = useDeferredValue(filters.busca)
   const [cartOpen, setCartOpen] = useState(false)
+  const [detalhe, setDetalhe] = useState<Produto | null>(null)
+  const [aviso, setAviso] = useState('')
 
   const produtos = state.status === 'success' ? state.data : EMPTY
   const categorias = useMemo(() => listCategorias(produtos), [produtos])
@@ -94,7 +98,7 @@ export function CatalogPage() {
               <ul className={styles.grid}>
                 {visiveis.map((produto) => (
                   <li key={produto.id}>
-                    <ProductCard produto={produto} />
+                    <ProductCard produto={produto} onOpen={setDetalhe} />
                   </li>
                 ))}
               </ul>
@@ -121,6 +125,27 @@ export function CatalogPage() {
       <aside className={styles.side} aria-label="Carrinho">
         <CartSummary action={<CheckoutLink />} />
       </aside>
+
+      <Sheet
+        open={detalhe !== null}
+        onClose={() => setDetalhe(null)}
+        labelledBy={PRODUCT_DETAIL_TITLE_ID}
+        closeLabel="Fechar detalhes"
+      >
+        {detalhe && (
+          <ProductDetail
+            produto={detalhe}
+            onAdded={(produto, quantidade) => {
+              setDetalhe(null)
+              setAviso(`${quantidade} × ${produto.nome} adicionado ao carrinho.`)
+            }}
+          />
+        )}
+      </Sheet>
+      {/* Confirma a adicao para leitores de tela; visualmente a CartBar/carrinho ja muda */}
+      <p role="status" className="visually-hidden">
+        {aviso}
+      </p>
 
       <CartBar onOpen={() => setCartOpen(true)} />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />

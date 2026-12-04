@@ -118,4 +118,37 @@ describe('CatalogPage', () => {
       screen.queryByRole('button', { name: 'Adicionar Salada da horta ao carrinho' }),
     ).not.toBeInTheDocument()
   })
+
+  it('abre o detalhe ao clicar no produto e adiciona a quantidade escolhida', async () => {
+    const user = userEvent.setup()
+    renderCatalog()
+    await waitForCatalog()
+
+    await user.click(screen.getByRole('button', { name: 'Risoto de cogumelos' }))
+    const dialog = screen.getByRole('dialog', { name: 'Risoto de cogumelos' })
+    expect(
+      within(dialog).getByText('Arbóreo, cogumelos salteados, parmesão e sálvia.'),
+    ).toBeVisible()
+
+    const diminuir = within(dialog).getByRole('button', { name: 'Diminuir Risoto de cogumelos' })
+    expect(diminuir).toHaveAttribute('aria-disabled', 'true')
+    await user.click(within(dialog).getByRole('button', { name: 'Aumentar Risoto de cogumelos' }))
+    await user.click(within(dialog).getByRole('button', { name: /^Adicionar ·/ }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('2 × Risoto de cogumelos adicionado ao carrinho.')).toBeInTheDocument()
+    const carrinho = screen.getByRole('complementary', { name: 'Carrinho' })
+    expect(carrinho).toHaveTextContent('2 unidades')
+  })
+
+  it('mostra no detalhe que o produto está indisponível, sem botão de adicionar', async () => {
+    const user = userEvent.setup()
+    renderCatalog()
+    await waitForCatalog()
+
+    await user.click(screen.getByRole('button', { name: 'Salada da horta' }))
+    const dialog = screen.getByRole('dialog', { name: 'Salada da horta' })
+    expect(within(dialog).getByText(/não está disponível no momento/)).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: /^Adicionar/ })).not.toBeInTheDocument()
+  })
 })

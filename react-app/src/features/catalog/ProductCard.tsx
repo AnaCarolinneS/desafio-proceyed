@@ -6,14 +6,14 @@ import { Badge } from '../../shared/ui/Badge'
 import { AddToCart } from '../cart/AddToCart'
 import styles from './ProductCard.module.css'
 import { ProductImage } from './ProductImage'
-
-const LOW_STOCK = 5
+import { LOW_STOCK } from './stock'
 
 type ProductCardProps = {
   produto: Produto
+  onOpen: (produto: Produto) => void
 }
 
-export function ProductCard({ produto }: ProductCardProps) {
+export function ProductCard({ produto, onOpen }: ProductCardProps) {
   const available = produto.disponivel && produto.estoque > 0
   const lowStock = available && produto.estoque <= LOW_STOCK
 
@@ -21,7 +21,16 @@ export function ProductCard({ produto }: ProductCardProps) {
     <article className={cx(styles.card, !available && styles.unavailable)}>
       <div className={styles.body}>
         <span className={styles.category}>{produto.categoria}</span>
-        <h2 className={styles.name}>{produto.nome}</h2>
+        <h2 className={styles.name}>
+          <button
+            type="button"
+            className={styles.open}
+            aria-haspopup="dialog"
+            onClick={() => onOpen(produto)}
+          >
+            {produto.nome}
+          </button>
+        </h2>
         <p className={styles.description}>{produto.descricao}</p>
         <div className={styles.footer}>
           <span className={styles.price}>{formatCurrency(produto.preco)}</span>

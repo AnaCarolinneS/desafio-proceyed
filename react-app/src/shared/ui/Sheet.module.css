@@ -1,8 +1,10 @@
-/* Bottom sheet: ocupa a largura e sobe do rodape */
-.drawer {
+/* Celular: bottom sheet, ocupa a largura e sobe do rodape */
+.sheet {
   width: 100%;
   max-width: 640px;
-  max-height: 85dvh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: auto auto 0;
   padding: 0;
   border: 0;
@@ -12,11 +14,11 @@
   box-shadow: var(--shadow-md);
 }
 
-.drawer::backdrop {
+.sheet::backdrop {
   background: rgb(0 0 0 / 0.45);
 }
 
-.drawer[open] {
+.sheet[open] {
   animation: slide-up var(--duration-base) var(--ease);
 }
 
@@ -27,6 +29,7 @@
 
 .close {
   position: absolute;
+  z-index: 1;
   top: var(--space-3);
   right: var(--space-3);
   display: grid;
@@ -35,7 +38,9 @@
   height: var(--touch-target);
   border: 0;
   border-radius: var(--radius-full);
-  background: transparent;
+  /* Fundo proprio: o botao pode ficar sobre a foto do produto */
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
 }
 
@@ -46,5 +51,25 @@
 @keyframes slide-up {
   from {
     transform: translateY(100%);
+  }
+}
+
+/* Tablet em diante: modal centralizado */
+@media (min-width: 768px) {
+  .sheet {
+    max-width: 560px;
+    margin: auto;
+    border-radius: var(--radius-lg);
+  }
+
+  .sheet[open] {
+    animation-name: fade-in;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
   }
 }

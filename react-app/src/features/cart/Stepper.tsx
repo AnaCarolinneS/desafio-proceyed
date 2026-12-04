@@ -6,14 +6,26 @@ type StepperProps = {
   label: string
   value: number
   max: number
+  // 0: no 1 o botao vira lixeira e remove (carrinho). 1: so escolhe quantidade (detalhe).
+  min?: 0 | 1
   onChange: (value: number) => void
   incrementRef?: Ref<HTMLButtonElement>
   decrementRef?: Ref<HTMLButtonElement>
 }
 
 // Sem input numerico de proposito: evita valores invalidos (RN-001) e funciona melhor no toque.
-export function Stepper({ label, value, max, onChange, incrementRef, decrementRef }: StepperProps) {
+export function Stepper({
+  label,
+  value,
+  max,
+  min = 0,
+  onChange,
+  incrementRef,
+  decrementRef,
+}: StepperProps) {
   const atMax = value >= max
+  const atMin = min === 1 && value <= 1
+  const removes = min === 0 && value === 1
 
   return (
     <div role="group" aria-label={`Quantidade de ${label}`} className={styles.stepper}>
@@ -21,14 +33,13 @@ export function Stepper({ label, value, max, onChange, incrementRef, decrementRe
         ref={decrementRef}
         type="button"
         className={styles.button}
-        aria-label={value === 1 ? `Remover ${label}` : `Diminuir ${label}`}
-        onClick={() => onChange(value - 1)}
+        aria-label={removes ? `Remover ${label}` : `Diminuir ${label}`}
+        aria-disabled={atMin}
+        onClick={() => {
+          if (!atMin) onChange(value - 1)
+        }}
       >
-        {value === 1 ? (
-          <Trash2 size={18} aria-hidden="true" />
-        ) : (
-          <Minus size={18} aria-hidden="true" />
-        )}
+        {removes ? <Trash2 size={18} aria-hidden="true" /> : <Minus size={18} aria-hidden="true" />}
       </button>
       <span className={styles.value} aria-live="polite">
         {value}

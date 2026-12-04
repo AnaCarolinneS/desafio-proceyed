@@ -9,24 +9,33 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   Sobremesas: IceCreamCone,
 }
 
-type ProductImageProps = Pick<Produto, 'nome' | 'categoria' | 'imagemUrl'>
+type ProductImageProps = Pick<Produto, 'nome' | 'categoria' | 'imagemUrl'> & {
+  className?: string
+  iconSize?: number
+}
 
-export function ProductImage({ nome, categoria, imagemUrl }: ProductImageProps) {
+export function ProductImage({
+  nome,
+  categoria,
+  imagemUrl,
+  className = styles.media,
+  iconSize = 36,
+}: ProductImageProps) {
   const [failed, setFailed] = useState(false)
 
   // Sem imagem ou com URL quebrada: placeholder com o icone da categoria, sem quebrar o card.
   if (!imagemUrl || failed) {
     const Icon = CATEGORY_ICONS[categoria] ?? UtensilsCrossed
     return (
-      <div className={styles.media} aria-hidden="true">
-        <Icon size={36} strokeWidth={1.5} />
+      <div className={className} aria-hidden="true">
+        <Icon size={iconSize} strokeWidth={1.5} />
       </div>
     )
   }
 
   return (
     <img
-      className={styles.media}
+      className={className}
       src={imagemUrl}
       alt={nome}
       width={320}

@@ -1,5 +1,6 @@
 /* Mobile: card horizontal (texto a esquerda, foto a direita), denso como apps de delivery */
 .card {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 96px;
   gap: var(--space-3);
@@ -57,7 +58,46 @@
 }
 
 .action {
+  position: relative;
+  z-index: 1;
   margin-left: auto;
+}
+
+/* O nome e o botao que abre o detalhe; o ::after estende o clique para o card todo.
+   O botao Adicionar fica acima (z-index) e continua independente. */
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .card:has(.open:hover) {
+    border-color: var(--color-primary);
+  }
+
+  .card:has(.open:hover) .open {
+    text-decoration: underline;
+  }
 }
 
 .action:empty {
