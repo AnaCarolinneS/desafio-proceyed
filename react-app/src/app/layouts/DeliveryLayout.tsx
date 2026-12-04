@@ -2,6 +2,7 @@ import { ReceiptText } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { CartButton } from '../../features/cart/CartButton'
 import { CartDrawerProvider } from '../../features/cart/CartDrawerProvider'
+import { FavoritosLink } from '../../features/favorites/FavoritosLink'
 import styles from './DeliveryLayout.module.css'
 
 export const RESTAURANT_NAME = 'Cozinha da Vila'
@@ -18,6 +19,7 @@ export function DeliveryLayout() {
             {RESTAURANT_NAME}
           </Link>
           <nav aria-label="Principal" className={styles.nav}>
+            <FavoritosLink className={styles.navLink} labelClassName={styles.navLabel} />
             <NavLink to="/pedidos" className={styles.navLink}>
               <ReceiptText size={20} aria-hidden="true" />
               <span className={styles.navLabel}>Meus pedidos</span>
