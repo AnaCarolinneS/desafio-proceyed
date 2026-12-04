@@ -1,6 +1,7 @@
-import { ShoppingBag } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { ShoppingBag, Trash2 } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
+import { Button } from '../../shared/ui/Button'
 import { useCart } from './CartContext'
 import { itemSubtotal } from './cartReducer'
 import styles from './CartSummary.module.css'
@@ -15,12 +16,33 @@ type CartSummaryProps = {
 export function CartSummary({ title = 'Seu pedido', action }: CartSummaryProps) {
   const { state, dispatch, total } = useCart()
   const titleId = useId()
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const [aviso, setAviso] = useState('')
+  const limpou = useRef(false)
+
+  // O botao some junto com os itens: o foco vai para o titulo em vez de cair no <body>.
+  // Feito depois da renderizacao, quando o botao ja saiu da tela.
+  useEffect(() => {
+    if (limpou.current && state.items.length === 0) {
+      limpou.current = false
+      titleRef.current?.focus()
+    }
+  }, [state.items.length])
+
+  function limpar() {
+    limpou.current = true
+    dispatch({ type: 'clear' })
+    setAviso('Carrinho limpo.')
+  }
 
   return (
     <section aria-labelledby={titleId} className={styles.summary}>
-      <h2 id={titleId} className={styles.title}>
+      <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>
         {title}
       </h2>
+      <p role="status" className="visually-hidden">
+        {aviso}
+      </p>
 
       {state.items.length === 0 ? (
         <div className={styles.empty}>
@@ -49,6 +71,10 @@ export function CartSummary({ title = 'Seu pedido', action }: CartSummaryProps) 
               </li>
             ))}
           </ul>
+          <Button variant="ghost" className={styles.clear} onClick={limpar}>
+            <Trash2 size={16} aria-hidden="true" />
+            Limpar carrinho
+          </Button>
           <div className={styles.total}>
             <span>Total</span>
             <span className={styles.totalValue}>{formatCurrency(total)}</span>

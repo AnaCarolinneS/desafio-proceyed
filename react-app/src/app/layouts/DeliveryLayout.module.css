@@ -14,7 +14,11 @@
   transform: none;
 }
 
+/* Fixo no topo: carrinho e "Meus pedidos" ficam sempre ao alcance durante a rolagem */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }

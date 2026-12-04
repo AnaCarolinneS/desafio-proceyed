@@ -8,6 +8,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Foco por teclado e ancoras nao ficam escondidos atras do cabecalho fixo */
+  scroll-padding-top: var(--header-height);
 }
 
 body {

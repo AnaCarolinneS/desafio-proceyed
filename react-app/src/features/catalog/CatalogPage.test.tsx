@@ -49,8 +49,8 @@ describe('CatalogPage', () => {
     renderCatalog()
     await waitForCatalog()
     await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar no cardápio' }), 'agua')
-    expect(await screen.findByText('1 produto')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Água com gás' })).toBeInTheDocument()
+    expect(await screen.findByText('2 produtos')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Água com gás Perrier' })).toBeInTheDocument()
   })
 
   it('filtra por categoria', async () => {
@@ -59,7 +59,7 @@ describe('CatalogPage', () => {
     const chip = screen.getByRole('button', { name: 'Bebidas' })
     await userEvent.click(chip)
     expect(chip).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('4 produtos')).toBeInTheDocument()
+    expect(screen.getByText('8 produtos')).toBeInTheDocument()
   })
 
   it('lê os filtros da URL', async () => {
@@ -122,8 +122,29 @@ describe('CatalogPage', () => {
     const total = formatCurrency(116).replace(/\s/g, ' ')
     await user.click(screen.getByRole('button', { name: 'Carrinho, 2 itens' }))
     expect(screen.getByRole('dialog', { name: 'Carrinho' })).toHaveTextContent(
-      `2 unidadesTotal${total}`,
+      `2 unidadesLimpar carrinhoTotal${total}`,
     )
+  })
+
+  it('limpa o carrinho de uma vez', async () => {
+    const user = userEvent.setup()
+    renderCatalog()
+    await waitForCatalog()
+    await user.click(
+      screen.getByRole('button', { name: 'Adicionar Risoto de cogumelos ao carrinho' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Aumentar Risoto de cogumelos' }))
+
+    await user.click(screen.getByRole('button', { name: 'Carrinho, 2 itens' }))
+    const dialog = screen.getByRole('dialog', { name: 'Carrinho' })
+    await user.click(within(dialog).getByRole('button', { name: 'Limpar carrinho' }))
+
+    expect(within(dialog).getByText('Seu carrinho está vazio.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('heading', { name: 'Seu pedido' })).toHaveFocus()
+    expect(screen.getByText('Carrinho limpo.')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Adicionar Risoto de cogumelos ao carrinho' }),
+    ).toBeInTheDocument()
   })
 
   it('no desktop, abre a aba do carrinho ao adicionar', async () => {
@@ -205,7 +226,7 @@ describe('CatalogPage', () => {
 
   it('esconde os mais pedidos ao filtrar', async () => {
     renderCatalog('/?categoria=Bebidas')
-    await screen.findByText('4 produtos')
+    await screen.findByText('8 produtos')
     expect(screen.queryByRole('region', { name: 'Mais pedidos' })).not.toBeInTheDocument()
   })
 
@@ -239,6 +260,39 @@ describe('CatalogPage', () => {
     renderCatalog()
     expect(await screen.findByText('Olá, Maria!')).toBeInTheDocument()
     expect(screen.getByText(/^Entregar em /)).toBeInTheDocument()
+  })
+
+  it('troca o perfil pela saudação', async () => {
+    const user = userEvent.setup()
+    saveSelectedClienteId(1)
+    renderCatalog()
+    await screen.findByText('Olá, Maria!')
+
+    await user.click(screen.getByRole('button', { name: 'Trocar perfil' }))
+    const dialog = screen.getByRole('dialog', { name: 'Quem está pedindo?' })
+    await user.click(await within(dialog).findByRole('radio', { name: /João Teste/ }))
+    expect(await screen.findByText('Olá, João!')).toBeInTheDocument()
+  })
+
+  it('abre os dados do cliente pela saudação e permite editar', async () => {
+    const user = userEvent.setup()
+    saveSelectedClienteId(1)
+    renderCatalog()
+    await user.click(await screen.findByRole('button', { name: /Olá, Maria!/ }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Meus dados' })
+    expect(within(dialog).getByText('Maria Exemplo')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Editar dados' }))
+
+    const nome = within(dialog).getByRole('textbox', { name: /Nome completo/ })
+    expect(nome).toHaveValue('Maria Exemplo')
+    await user.clear(nome)
+    await user.type(nome, 'Mariana Exemplo')
+    await user.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }))
+
+    expect(await within(dialog).findByText('Mariana Exemplo')).toBeInTheDocument()
+    expect(screen.getByText('Olá, Mariana!')).toBeInTheDocument()
+    expect(screen.getByText('Dados atualizados.')).toBeInTheDocument()
   })
 
   it('sem cliente salvo, não mostra saudação', async () => {
