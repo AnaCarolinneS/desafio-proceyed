@@ -35,6 +35,9 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   white-space: nowrap;
   font-size: var(--text-lg);
   font-weight: 800;
@@ -78,6 +81,21 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+}
+
+/* Em 360px o logo + nome + tres icones nao cabem com o tamanho padrao */
+@media (max-width: 399px) {
+  .headerInner {
+    gap: var(--space-2);
+  }
+
+  .brand {
+    font-size: var(--text-md);
+  }
+
+  .nav {
+    gap: 0;
   }
 }
 

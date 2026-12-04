@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { CartButton } from '../../features/cart/CartButton'
 import { CartDrawerProvider } from '../../features/cart/CartDrawerProvider'
 import { FavoritosLink } from '../../features/favorites/FavoritosLink'
+import { Logo } from '../../shared/ui/Logo'
 import styles from './DeliveryLayout.module.css'
 
 export const RESTAURANT_NAME = 'Cozinha da Vila'
@@ -16,6 +17,7 @@ export function DeliveryLayout() {
       <header className={`${styles.header} no-print`}>
         <div className={styles.headerInner}>
           <Link to="/" className={styles.brand}>
+            <Logo />
             {RESTAURANT_NAME}
           </Link>
           <nav aria-label="Principal" className={styles.nav}>
