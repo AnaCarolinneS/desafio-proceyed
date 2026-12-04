@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Flame } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
 import type { Produto } from '../../shared/api/schemas'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
+import { useScrollArrows } from '../../shared/lib/useScrollArrows'
 import styles from './MaisPedidos.module.css'
 import { ProductImage } from './ProductImage'
 
@@ -11,29 +11,8 @@ type MaisPedidosProps = {
 }
 
 export function MaisPedidos({ produtos, onOpen }: MaisPedidosProps) {
-  const listRef = useRef<HTMLOListElement>(null)
-  // No celular a faixa rola na horizontal; as setas mostram que ha mais conteudo
-  // ao lado e somem quando chega na ponta.
-  const [pontas, setPontas] = useState({ inicio: true, fim: produtos.length < 2 })
-
-  function atualizarPontas() {
-    const list = listRef.current
-    if (!list) return
-    setPontas({
-      inicio: list.scrollLeft <= 1,
-      fim: list.scrollLeft + list.clientWidth >= list.scrollWidth - 1,
-    })
-  }
-
-  useEffect(() => {
-    window.addEventListener('resize', atualizarPontas)
-    return () => window.removeEventListener('resize', atualizarPontas)
-  }, [])
-
-  function rolar(direcao: 1 | -1) {
-    const list = listRef.current
-    list?.scrollBy({ left: direcao * list.clientWidth * 0.8, behavior: 'smooth' })
-  }
+  // No celular a faixa rola na horizontal; no desktop os quatro cabem e as setas somem.
+  const { setLista, inicio, fim, medir, rolar } = useScrollArrows<HTMLOListElement>(produtos)
 
   return (
     <section aria-labelledby="mais-pedidos" className={styles.section}>
@@ -41,8 +20,8 @@ export function MaisPedidos({ produtos, onOpen }: MaisPedidosProps) {
         <Flame size={20} aria-hidden="true" />
         Mais pedidos
       </h2>
-      <div className={pontas.fim ? styles.carousel : `${styles.carousel} ${styles.temMais}`}>
-        {!pontas.inicio && (
+      <div className={fim ? styles.carousel : `${styles.carousel} ${styles.temMais}`}>
+        {!inicio && (
           <button
             type="button"
             className={`${styles.arrow} ${styles.prev}`}
@@ -52,7 +31,7 @@ export function MaisPedidos({ produtos, onOpen }: MaisPedidosProps) {
             <ChevronLeft size={22} aria-hidden="true" />
           </button>
         )}
-        <ol ref={listRef} className={styles.list} onScroll={atualizarPontas}>
+        <ol ref={setLista} className={styles.list} onScroll={medir}>
           {produtos.map((produto, index) => (
             <li key={produto.id}>
               <button
@@ -79,7 +58,7 @@ export function MaisPedidos({ produtos, onOpen }: MaisPedidosProps) {
             </li>
           ))}
         </ol>
-        {!pontas.fim && (
+        {!fim && (
           <button
             type="button"
             className={`${styles.arrow} ${styles.next}`}
