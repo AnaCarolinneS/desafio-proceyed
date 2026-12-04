@@ -7,6 +7,11 @@ Delivery de um restaurante único (fictício), pensado primeiro para o celular. 
 | [`/react-app`](react-app)       | Jornada completa do cliente em React + TypeScript: cardápio, busca e filtros, detalhe, carrinho, cadastro/identificação, finalização, comprovante e histórico. |
 | [`/menu-html-js`](menu-html-js) | Cardápio independente em HTML5, CSS3 e JavaScript puro (ES modules), com dados em JSON local, busca, filtros, favoritos e pedido persistido.                   |
 
+**Demonstração online (GitHub Pages):**
+
+- React: https://anacarolinnes.github.io/desafio-proceyed/
+- HTML/CSS/JS: https://anacarolinnes.github.io/desafio-proceyed/menu-html-js/
+
 > **A aplicação React roda com mock da API (MSW).** Nenhuma API Spring foi fornecida, então os endpoints da spec são simulados no navegador com o mesmo contrato. Detalhes em [Modo mock](#modo-mock).
 
 ---
@@ -68,6 +73,10 @@ npx serve menu-html-js
 ```
 
 Não há build nem dependências.
+
+### Deploy
+
+Cada push na `main` dispara o workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Ele roda lint e testes e só publica se tudo passar. O build do React vai para a raiz do GitHub Pages, e a página HTML vai para `/menu-html-js/`.
 
 ---
 
@@ -328,7 +337,7 @@ Navegador usado nos testes manuais: Google Chrome atualizado, no desktop e com e
 - **"Mais pedidos" usa `GET /api/pedidos` sem filtro.** Numa API real o ideal seria um endpoint agregado, sem trafegar pedidos de outros clientes.
 - **A página HTML não finaliza pedido.** A spec pede pedido com quantidade e total; checkout, histórico e "pedir de novo" ficam só no React.
 - **Fora do escopo por decisão:** modo totem/autoatendimento e tema escuro. Os tokens de cor já estão em custom properties, o que facilitaria um tema alternativo.
-- **Deploy:** pendente.
+- **Deploy só com mock.** O GitHub Pages serve arquivos estáticos: a versão publicada usa o MSW no navegador e os dados ficam no `localStorage` de cada visitante.
 
 ---
 

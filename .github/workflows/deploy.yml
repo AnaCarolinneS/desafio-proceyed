@@ -1,0 +1,62 @@
+name: Deploy no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Um deploy por vez; um push novo cancela o que ainda estiver na fila
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: react-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: react-app/package-lock.json
+
+      - run: npm ci
+
+      # Só publica se lint, tipos e testes passarem
+      - run: npm run lint
+      - run: npm test
+
+      # Sem API Spring no ar: o app publicado roda com o mock (MSW) no navegador
+      - run: npm run build -- --base=/${{ github.event.repository.name }}/
+        env:
+          VITE_USE_MOCK: "true"
+
+      # 404.html = index.html: links diretos (ex.: /pedidos) abrem a SPA em vez do 404 do Pages
+      - name: Monta o site (React na raiz, HTML puro em /menu-html-js)
+        run: |
+          cp dist/index.html dist/404.html
+          cp -r ../menu-html-js dist/menu-html-js
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: react-app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
