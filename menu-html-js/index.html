@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Sem inline script/style e sem origens externas: dados do JSON nunca viram codigo -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <meta
+      name="description"
+      content="Cardápio da Cozinha da Vila: busque pratos, filtre por categoria e monte seu pedido."
+    />
+    <title>Cardápio | Cozinha da Vila</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="preload" href="data/cardapio.json" as="fetch" type="application/json" crossorigin />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <!-- Icones reutilizados via <use>: um unico SVG, sem requisicoes extras -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+      </symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24">
+        <path d="M6 8h12l-1 12H7L6 8Z" />
+        <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+      </symbol>
+      <symbol id="i-ban" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m5.6 5.6 12.8 12.8" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 3 2 21h20L12 3Z" />
+        <path d="M12 10v4M12 17.5v.01" />
+      </symbol>
+      <symbol id="i-dish" viewBox="0 0 24 24">
+        <path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V5M10 5h4" />
+      </symbol>
+    </svg>
+
+    <a class="skip-link" href="#cardapio">Pular para o cardápio</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <p class="brand">Cozinha da Vila</p>
+        <a class="cart-link" href="#pedido">
+          <svg class="icon" aria-hidden="true"><use href="#i-bag" /></svg>
+          <span>Pedido</span>
+          <span class="cart-count" data-cart-count>0</span>
+          <span class="visually-hidden">itens</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="container layout">
+      <section class="catalog" aria-labelledby="cardapio-titulo">
+        <div class="heading">
+          <h1 id="cardapio-titulo">Cardápio</h1>
+          <p class="subtitle">Escolha seus pratos e monte o pedido.</p>
+        </div>
+
+        <div class="toolbar">
+          <form class="search" role="search" data-search-form>
+            <label class="visually-hidden" for="busca">Buscar no cardápio</label>
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search" /></svg>
+            <input
+              id="busca"
+              type="search"
+              name="busca"
+              placeholder="Buscar pratos e bebidas"
+              autocomplete="off"
+            />
+          </form>
+          <div class="chips" role="group" aria-label="Filtrar por categoria" data-chips></div>
+        </div>
+
+        <p class="count" role="status" data-count></p>
+        <div id="cardapio" tabindex="-1" data-catalog aria-busy="true">
+          <p class="loading">Carregando cardápio…</p>
+        </div>
+      </section>
+
+      <aside id="pedido" class="order" aria-labelledby="pedido-titulo" tabindex="-1">
+        <h2 id="pedido-titulo">Seu pedido</h2>
+        <div data-cart></div>
+      </aside>
+    </main>
+
+    <!-- Atalho fixo no celular; no desktop o pedido ja fica visivel ao lado -->
+    <a class="cart-bar" href="#pedido" data-cart-bar hidden>
+      <span data-cart-bar-count></span>
+      <span>Ver pedido</span>
+      <span class="tabular" data-cart-bar-total></span>
+    </a>
+
+    <p class="visually-hidden" role="status" data-announcer></p>
+
+    <noscript>
+      <p class="noscript">Ative o JavaScript para ver o cardápio.</p>
+    </noscript>
+  </body>
+</html>

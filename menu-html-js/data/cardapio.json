@@ -1,0 +1,145 @@
+{
+  "restaurante": "Cozinha da Vila",
+  "produtos": [
+    {
+      "id": 1,
+      "nome": "Bruschetta de tomate",
+      "descricao": "Pão de fermentação natural tostado, tomate fresco, azeite e coentro.",
+      "preco": 24.9,
+      "categoria": "Entradas",
+      "imagem": "images/bruschetta.webp",
+      "disponivel": true,
+      "estoque": 30
+    },
+    {
+      "id": 3,
+      "nome": "Salada da horta",
+      "descricao": "Folhas verdes, beterraba, burrata, damasco, cebola roxa e castanhas caramelizadas.",
+      "preco": 27.5,
+      "categoria": "Entradas",
+      "imagem": "images/salada-horta.webp",
+      "disponivel": false,
+      "estoque": 0
+    },
+    {
+      "id": 4,
+      "nome": "Risoto de cogumelos",
+      "descricao": "Arbóreo, cogumelos salteados, parmesão e sálvia.",
+      "preco": 58,
+      "categoria": "Pratos principais",
+      "imagem": "images/risoto-cogumelos.webp",
+      "disponivel": true,
+      "estoque": 15
+    },
+    {
+      "id": 5,
+      "nome": "Frango grelhado com legumes",
+      "descricao": "Peito de frango grelhado, abóbora assada, quinoa, folhas verdes e limão.",
+      "preco": 46.9,
+      "categoria": "Pratos principais",
+      "imagem": "images/frango-grelhado.webp",
+      "disponivel": true,
+      "estoque": 20
+    },
+    {
+      "id": 6,
+      "nome": "Moqueca de banana-da-terra",
+      "descricao": "Vegana, com leite de coco, dendê e arroz de coentro.",
+      "preco": 52,
+      "categoria": "Pratos principais",
+      "imagem": "images/moqueca-banana.webp",
+      "disponivel": true,
+      "estoque": 3
+    },
+    {
+      "id": 7,
+      "nome": "Massa ao pesto",
+      "descricao": "Talharim fresco, pesto de manjericão e castanhas.",
+      "preco": 49.9,
+      "categoria": "Pratos principais",
+      "imagem": "images/massa-pesto.webp",
+      "disponivel": true,
+      "estoque": 18
+    },
+    {
+      "id": 8,
+      "nome": "Picanha na brasa",
+      "descricao": "300 g, farofa da casa, vinagrete e arroz.",
+      "preco": 89.9,
+      "categoria": "Pratos principais",
+      "imagem": "images/picanha.webp",
+      "disponivel": false,
+      "estoque": 0
+    },
+    {
+      "id": 9,
+      "nome": "Suco de laranja natural",
+      "descricao": "400 ml, sem adição de açúcar.",
+      "preco": 12,
+      "categoria": "Bebidas",
+      "imagem": "images/suco-laranja.webp",
+      "disponivel": true,
+      "estoque": 50
+    },
+    {
+      "id": 10,
+      "nome": "Limonada de hortelã",
+      "descricao": "400 ml.",
+      "preco": 13.5,
+      "categoria": "Bebidas",
+      "imagem": "images/limonada-hortela.webp",
+      "disponivel": true,
+      "estoque": 40
+    },
+    {
+      "id": 11,
+      "nome": "Água com gás",
+      "descricao": "Garrafa 500 ml.",
+      "preco": 6.5,
+      "categoria": "Bebidas",
+      "imagem": null,
+      "disponivel": true,
+      "estoque": 60
+    },
+    {
+      "id": 12,
+      "nome": "Refrigerante lata",
+      "descricao": "350 ml.",
+      "preco": 7.9,
+      "categoria": "Bebidas",
+      "imagem": null,
+      "disponivel": true,
+      "estoque": 45
+    },
+    {
+      "id": 13,
+      "nome": "Pudim de leite",
+      "descricao": "Fatia com calda de caramelo.",
+      "preco": 16.9,
+      "categoria": "Sobremesas",
+      "imagem": "images/pudim.webp",
+      "disponivel": true,
+      "estoque": 12
+    },
+    {
+      "id": 14,
+      "nome": "Brownie com sorvete",
+      "descricao": "Brownie de chocolate meio amargo e sorvete de creme.",
+      "preco": 22,
+      "categoria": "Sobremesas",
+      "imagem": "images/brownie-sorvete.webp",
+      "disponivel": true,
+      "estoque": 10
+    },
+    {
+      "id": 15,
+      "nome": "Mousse de maracujá",
+      "descricao": "Taça individual.",
+      "preco": 14.5,
+      "categoria": "Sobremesas",
+      "imagem": null,
+      "disponivel": true,
+      "estoque": 8
+    }
+  ]
+}
