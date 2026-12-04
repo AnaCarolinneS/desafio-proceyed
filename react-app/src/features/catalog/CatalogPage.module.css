@@ -51,13 +51,6 @@
   }
 }
 
-/* Espaco para a CartBar fixa nao cobrir o ultimo card */
 .layout {
-  padding-bottom: 88px;
-}
-
-@media (min-width: 1024px) {
-  .layout {
-    padding-bottom: var(--space-6);
-  }
+  padding-bottom: var(--space-6);
 }

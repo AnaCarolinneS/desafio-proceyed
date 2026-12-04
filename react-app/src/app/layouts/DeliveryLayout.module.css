@@ -82,6 +82,8 @@
 }
 
 .main {
+  /* Empurra o rodape para o fim da tela nas paginas curtas */
+  min-height: calc(100dvh - var(--header-height) - 3.5rem);
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 0 var(--space-4) var(--space-8);
@@ -90,4 +92,19 @@
 /* Alvo do skip link: recebe foco por programa, nao precisa de contorno */
 .main:focus {
   outline: none;
+}
+
+.footer {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* No celular a CartBar fica fixa no rodape: o espaco extra evita que ela cubra o texto */
+@media (max-width: 1023px) {
+  .main:has([data-cart-bar]) + .footer {
+    padding-bottom: 96px;
+  }
 }

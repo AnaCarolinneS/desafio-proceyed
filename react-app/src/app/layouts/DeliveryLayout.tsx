@@ -31,6 +31,7 @@ export function DeliveryLayout() {
       <main id="conteudo" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
+      <footer className={`${styles.footer} no-print`}>© 2026 Ana Carolinne Silva da Costa</footer>
     </CartDrawerProvider>
   )
 }
