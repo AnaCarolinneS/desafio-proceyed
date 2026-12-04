@@ -101,3 +101,33 @@
   text-align: right;
   white-space: nowrap;
 }
+
+.brand {
+  margin-bottom: var(--space-2);
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Comprovante impresso: so o recibo, sem moldura nem sombra, ocupando a folha */
+@media print {
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .receipt {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .items {
+    break-inside: avoid;
+  }
+}

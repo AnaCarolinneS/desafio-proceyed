@@ -22,6 +22,8 @@
 .headerInner {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   min-height: 56px;
   max-width: var(--container-max);
   margin: 0 auto;
@@ -34,6 +36,26 @@
   letter-spacing: -0.01em;
   color: var(--color-primary);
   text-decoration: none;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  background: var(--color-surface-2);
+}
+
+.navLink[aria-current='page'] {
+  color: var(--color-primary);
 }
 
 .main {

@@ -72,3 +72,23 @@ p {
     scroll-behavior: auto !important;
   }
 }
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  /* Tinta economizada e contraste maximo no papel, independente do tema */
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

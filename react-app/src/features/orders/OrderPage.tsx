@@ -1,10 +1,12 @@
-import { CircleCheck } from 'lucide-react'
+import { CircleCheck, Printer } from 'lucide-react'
 import { useCallback } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { useApi } from '../../shared/api/useApi'
 import { formatDateTime } from '../../shared/lib/formatDate'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
+import { RESTAURANT_NAME } from '../../app/layouts/DeliveryLayout'
 import { Badge } from '../../shared/ui/Badge'
+import { Button } from '../../shared/ui/Button'
 import { ErrorState } from '../../shared/ui/ErrorState'
 import { LinkButton } from '../../shared/ui/LinkButton'
 import { Skeleton } from '../../shared/ui/Skeleton'
@@ -69,7 +71,7 @@ export function OrderPage() {
   return (
     <div className={styles.page}>
       {confirmado && (
-        <div role="status" className={styles.success}>
+        <div role="status" className={`${styles.success} no-print`}>
           <CircleCheck size={28} aria-hidden="true" />
           <div>
             <p className={styles.successTitle}>Pedido confirmado!</p>
@@ -79,6 +81,7 @@ export function OrderPage() {
       )}
 
       <article className={styles.receipt} aria-labelledby="pedido-titulo">
+        <p className={`${styles.brand} print-only`}>{RESTAURANT_NAME}</p>
         <header className={styles.header}>
           <h1 id="pedido-titulo" className={styles.title}>
             Pedido nº {pedido.id}
@@ -142,9 +145,18 @@ export function OrderPage() {
         </table>
       </article>
 
-      <LinkButton to="/" variant="secondary">
-        Voltar ao cardápio
-      </LinkButton>
+      <div className={`${styles.actions} no-print`}>
+        <Button onClick={() => window.print()}>
+          <Printer size={18} aria-hidden="true" />
+          Imprimir comprovante
+        </Button>
+        <LinkButton to="/pedidos" variant="secondary">
+          Meus pedidos
+        </LinkButton>
+        <LinkButton to="/" variant="ghost">
+          Voltar ao cardápio
+        </LinkButton>
+      </div>
     </div>
   )
 }
