@@ -1,7 +1,10 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router'
+import { server } from '../../mocks/node'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
+import { CartProvider } from '../cart/CartProvider'
 import { saveSelectedClienteId } from '../customers/selectedCliente'
 import { OrderPage } from './OrderPage'
 import { OrdersPage } from './OrdersPage'
@@ -14,7 +17,11 @@ function renderAt(url: string) {
     ],
     { initialEntries: [url] },
   )
-  render(<RouterProvider router={router} />)
+  render(
+    <CartProvider>
+      <RouterProvider router={router} />
+    </CartProvider>,
+  )
 }
 
 const normalize = (text: string) => text.replace(/\s/g, ' ')
@@ -31,21 +38,55 @@ describe('OrdersPage', () => {
 
     const links = await screen.findAllByRole('link', { name: /Pedido nº/ })
     expect(links.map((link) => link.textContent)).toEqual([
+      expect.stringContaining('Pedido nº 5'),
       expect.stringContaining('Pedido nº 2'),
       expect.stringContaining('Pedido nº 1'),
     ])
-    expect(within(links[0]).getByText('Cancelado')).toBeInTheDocument()
-    expect(within(links[1]).getByText('Entregue')).toBeInTheDocument()
+    expect(within(links[1]).getByText('Cancelado')).toBeInTheDocument()
+    expect(within(links[2]).getByText('Entregue')).toBeInTheDocument()
   })
 
-  it('troca de cliente e mostra o estado vazio', async () => {
+  it('troca de cliente e mostra os pedidos dele', async () => {
     const user = userEvent.setup()
     saveSelectedClienteId(1)
     renderAt('/pedidos')
-    await screen.findAllByRole('link', { name: /Pedido nº/ })
+    await screen.findAllByRole('link', { name: /Pedido nº 5/ })
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Pedidos de' }), 'João Teste')
+    expect(await screen.findByRole('link', { name: /Pedido nº 4/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Pedido nº 5/ })).not.toBeInTheDocument()
+  })
+
+  it('mostra o estado vazio quando o cliente ainda não pediu', async () => {
+    server.use(http.get('*/api/pedidos', () => HttpResponse.json([])))
+    saveSelectedClienteId(1)
+    renderAt('/pedidos')
     expect(await screen.findByRole('heading', { name: 'Nenhum pedido ainda' })).toBeInTheDocument()
+  })
+
+  it('não oferece pedir de novo um pedido cancelado', async () => {
+    saveSelectedClienteId(1)
+    renderAt('/pedidos')
+    await screen.findAllByRole('link', { name: /Pedido nº/ })
+    expect(screen.getAllByRole('button', { name: /^Pedir de novo/ })).toHaveLength(2)
+    expect(
+      screen.queryByRole('button', { name: 'Pedir de novo os itens do pedido nº 2' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('pede de novo: coloca os itens no carrinho e leva ao checkout', async () => {
+    const user = userEvent.setup()
+    saveSelectedClienteId(1)
+    renderAt('/pedidos')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Pedir de novo os itens do pedido nº 1' }),
+    )
+    expect(await screen.findByText('3 itens adicionados ao carrinho.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Revisar e finalizar' })).toHaveAttribute(
+      'href',
+      '/checkout',
+    )
   })
 
   it('abre o detalhe com os valores do momento da compra (RN-007)', async () => {

@@ -14,6 +14,7 @@ import { getClientes } from '../customers/api'
 import { readSelectedClienteId, saveSelectedClienteId } from '../customers/selectedCliente'
 import { getPedidos } from './api'
 import styles from './OrdersPage.module.css'
+import { ReorderButton } from './ReorderButton'
 import { STATUS_LABEL, STATUS_TONE } from './statusPedido'
 
 const newestFirst = (a: Pedido, b: Pedido) => b.dataCriacao.localeCompare(a.dataCriacao)
@@ -112,7 +113,7 @@ export function OrdersPage() {
           {pedidos.state.data.map((pedido) => {
             const itens = pedido.itens.reduce((sum, item) => sum + item.quantidade, 0)
             return (
-              <li key={pedido.id}>
+              <li key={pedido.id} className={styles.card}>
                 <Link to={`/pedidos/${pedido.id}`} className={styles.order}>
                   <span className={styles.top}>
                     <span className={styles.number}>Pedido nº {pedido.id}</span>
@@ -131,6 +132,12 @@ export function OrdersPage() {
                     </span>
                   </span>
                 </Link>
+                {/* Fora do link: botao dentro de <a> e HTML invalido e confunde leitores de tela */}
+                {pedido.status !== 'CANCELADO' && (
+                  <div className={styles.reorder}>
+                    <ReorderButton pedido={pedido} />
+                  </div>
+                )}
               </li>
             )
           })}

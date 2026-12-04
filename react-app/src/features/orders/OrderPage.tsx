@@ -14,6 +14,7 @@ import { getCliente } from '../customers/api'
 import { formatEndereco } from '../customers/formatEndereco'
 import { getPedido } from './api'
 import styles from './OrderPage.module.css'
+import { ReorderButton } from './ReorderButton'
 import { STATUS_LABEL, STATUS_TONE } from './statusPedido'
 
 const noEmpty = () => false
@@ -72,7 +73,9 @@ export function OrderPage() {
     <div className={styles.page}>
       {confirmado && (
         <div role="status" className={`${styles.success} no-print`}>
-          <CircleCheck size={28} aria-hidden="true" />
+          <span className={styles.successIcon}>
+            <CircleCheck size={28} aria-hidden="true" />
+          </span>
           <div>
             <p className={styles.successTitle}>Pedido confirmado!</p>
             <p>O restaurante já recebeu seu pedido.</p>
@@ -144,6 +147,8 @@ export function OrderPage() {
           </tfoot>
         </table>
       </article>
+
+      {pedido.status !== 'CANCELADO' && <ReorderButton pedido={pedido} />}
 
       <div className={`${styles.actions} no-print`}>
         <Button onClick={() => window.print()}>
