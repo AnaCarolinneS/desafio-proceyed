@@ -45,3 +45,25 @@
     display: none;
   }
 }
+
+/* Pulso curto ao mudar a quantidade; reduzido a zero com prefers-reduced-motion */
+@keyframes bump {
+  40% {
+    transform: scale(1.08);
+  }
+}
+
+.count {
+  animation: bump var(--duration-base) var(--ease);
+}
+
+/* A barra so existe com itens no carrinho: entra subindo em vez de surgir de repente */
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.bar {
+  animation: rise var(--duration-base) var(--ease);
+}

@@ -20,7 +20,8 @@ export function CartButton() {
       <ShoppingBag size={20} aria-hidden="true" />
       <span className={styles.label}>Carrinho</span>
       {count > 0 && (
-        <span className={styles.count} aria-hidden="true">
+        // key muda a cada item: o React recria o elemento e a animacao roda de novo
+        <span key={count} className={styles.count} aria-hidden="true">
           {count}
         </span>
       )}

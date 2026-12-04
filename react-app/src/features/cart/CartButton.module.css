@@ -37,3 +37,14 @@
     display: inline;
   }
 }
+
+/* Pulso curto ao mudar a quantidade; reduzido a zero com prefers-reduced-motion */
+@keyframes bump {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+.count {
+  animation: bump var(--duration-base) var(--ease);
+}

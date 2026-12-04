@@ -14,7 +14,7 @@ export function CartBar({ onOpen }: CartBarProps) {
   return (
     <div className={styles.bar}>
       <button type="button" className={styles.button} onClick={onOpen} aria-haspopup="dialog">
-        <span className={styles.count}>
+        <span key={count} className={styles.count}>
           <ShoppingBag size={20} aria-hidden="true" />
           {count === 1 ? '1 item' : `${count} itens`}
         </span>
