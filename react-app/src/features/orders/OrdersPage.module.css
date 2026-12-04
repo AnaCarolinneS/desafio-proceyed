@@ -21,13 +21,7 @@
   color: var(--color-text-muted);
 }
 
-.label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.label strong {
+.cliente strong {
   color: var(--color-text);
 }
 

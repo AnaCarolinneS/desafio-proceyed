@@ -1,4 +1,4 @@
-import { ChevronRight, ReceiptText, UserRound } from 'lucide-react'
+import { ChevronRight, ReceiptText } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import type { Pedido } from '../../shared/api/schemas'
@@ -49,11 +49,8 @@ export function OrdersPage() {
 
       {clienteAtual && clienteId !== null && (
         <div className={styles.cliente}>
-          <p className={styles.label}>
-            <UserRound size={18} aria-hidden="true" />
-            <span>
-              Pedidos de <strong>{clienteAtual.nome}</strong>
-            </span>
+          <p>
+            Pedidos de <strong>{clienteAtual.nome}</strong>
           </p>
           <TrocarPerfil clienteId={clienteId} onChange={changeCliente} />
         </div>
