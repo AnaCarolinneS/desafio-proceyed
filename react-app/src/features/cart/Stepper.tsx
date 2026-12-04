@@ -1,0 +1,53 @@
+import { Minus, Plus, Trash2 } from 'lucide-react'
+import type { Ref } from 'react'
+import styles from './Stepper.module.css'
+
+type StepperProps = {
+  label: string
+  value: number
+  max: number
+  onChange: (value: number) => void
+  incrementRef?: Ref<HTMLButtonElement>
+  decrementRef?: Ref<HTMLButtonElement>
+}
+
+// Sem input numerico de proposito: evita valores invalidos (RN-001) e funciona melhor no toque.
+export function Stepper({ label, value, max, onChange, incrementRef, decrementRef }: StepperProps) {
+  const atMax = value >= max
+
+  return (
+    <div role="group" aria-label={`Quantidade de ${label}`} className={styles.stepper}>
+      <button
+        ref={decrementRef}
+        type="button"
+        className={styles.button}
+        aria-label={value === 1 ? `Remover ${label}` : `Diminuir ${label}`}
+        onClick={() => onChange(value - 1)}
+      >
+        {value === 1 ? (
+          <Trash2 size={18} aria-hidden="true" />
+        ) : (
+          <Minus size={18} aria-hidden="true" />
+        )}
+      </button>
+      <span className={styles.value} aria-live="polite">
+        {value}
+        <span className="visually-hidden">{value === 1 ? ' unidade' : ' unidades'}</span>
+      </span>
+      {/* aria-disabled em vez de disabled: um botao desabilitado perde o foco do teclado */}
+      <button
+        ref={incrementRef}
+        type="button"
+        className={styles.button}
+        aria-label={`Aumentar ${label}`}
+        aria-disabled={atMax}
+        title={atMax ? 'Quantidade máxima em estoque' : undefined}
+        onClick={() => {
+          if (!atMax) onChange(value + 1)
+        }}
+      >
+        <Plus size={18} aria-hidden="true" />
+      </button>
+    </div>
+  )
+}

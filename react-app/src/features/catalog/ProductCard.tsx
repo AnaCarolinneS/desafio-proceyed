@@ -3,6 +3,7 @@ import type { Produto } from '../../shared/api/schemas'
 import { cx } from '../../shared/lib/cx'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
 import { Badge } from '../../shared/ui/Badge'
+import { AddToCart } from '../cart/AddToCart'
 import styles from './ProductCard.module.css'
 import { ProductImage } from './ProductImage'
 
@@ -34,6 +35,9 @@ export function ProductCard({ produto }: ProductCardProps) {
               Últimas unidades
             </Badge>
           )}
+          <div className={styles.action}>
+            <AddToCart produto={produto} />
+          </div>
         </div>
       </div>
       <ProductImage

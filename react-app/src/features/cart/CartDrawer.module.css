@@ -1,0 +1,50 @@
+/* Bottom sheet: ocupa a largura e sobe do rodape */
+.drawer {
+  width: 100%;
+  max-width: 640px;
+  max-height: 85dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+}
+
+.drawer::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.drawer[open] {
+  animation: slide-up var(--duration-base) var(--ease);
+}
+
+.content {
+  position: relative;
+  padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+}
+
+.close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-surface-2);
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}

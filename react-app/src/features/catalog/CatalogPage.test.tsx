@@ -4,13 +4,19 @@ import { http, HttpResponse } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { server } from '../../mocks/node'
 import { seedProdutos } from '../../mocks/seed'
+import { formatCurrency } from '../../shared/lib/formatCurrency'
+import { CartProvider } from '../cart/CartProvider'
 import { CatalogPage } from './CatalogPage'
 
 function renderCatalog(url = '/') {
   const router = createMemoryRouter([{ path: '/', element: <CatalogPage /> }], {
     initialEntries: [url],
   })
-  render(<RouterProvider router={router} />)
+  render(
+    <CartProvider>
+      <RouterProvider router={router} />
+    </CartProvider>,
+  )
 }
 
 const waitForCatalog = () => screen.findByRole('heading', { name: 'Risoto de cogumelos' })
@@ -84,5 +90,32 @@ describe('CatalogPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Cozinha fora do ar.')
     await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
     await waitForCatalog()
+  })
+
+  it('adiciona ao carrinho, ajusta a quantidade e atualiza o total', async () => {
+    const user = userEvent.setup()
+    renderCatalog()
+    await waitForCatalog()
+    const carrinho = screen.getByRole('complementary', { name: 'Carrinho' })
+    expect(within(carrinho).getByText('Seu carrinho está vazio.')).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Adicionar Risoto de cogumelos ao carrinho' }),
+    )
+    const aumentar = screen.getAllByRole('button', { name: 'Aumentar Risoto de cogumelos' })[0]
+    expect(aumentar).toHaveFocus()
+    await user.click(aumentar)
+
+    // 2 x R$ 58,00. O Intl usa espaco inseparavel; o matcher normaliza so o texto recebido.
+    const total = formatCurrency(116).replace(/\s/g, ' ')
+    expect(carrinho).toHaveTextContent(`2 unidadesTotal${total}`)
+  })
+
+  it('não oferece adicionar produto indisponível', async () => {
+    renderCatalog()
+    await waitForCatalog()
+    expect(
+      screen.queryByRole('button', { name: 'Adicionar Salada da horta ao carrinho' }),
+    ).not.toBeInTheDocument()
   })
 })
