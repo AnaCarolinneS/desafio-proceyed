@@ -1,4 +1,3 @@
-import { UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useApi } from '../../shared/api/useApi'
 import { Button } from '../../shared/ui/Button'
@@ -83,7 +82,6 @@ export function CustomerPicker({
         ))}
       </fieldset>
       <Button variant="secondary" onClick={() => setCreating(true)}>
-        <UserPlus size={18} aria-hidden="true" />
         Cadastrar novo cliente
       </Button>
     </div>
