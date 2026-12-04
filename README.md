@@ -18,6 +18,7 @@ Delivery de um restaurante único (fictício), pensado primeiro para o celular. 
 - [Modo mock](#modo-mock)
 - [Funcionalidades](#funcionalidades)
 - [Decisões de UX/UI](#decisões-de-uxui)
+- [Arquitetura](#arquitetura)
 - [Decisões técnicas](#decisões-técnicas)
 - [Acessibilidade](#acessibilidade)
 - [Segurança](#segurança)
@@ -132,7 +133,7 @@ Diferenciais (RF-12):
 - **Favoritos:** um coração em cada prato, com animação de "curtir". Os favoritos ficam salvos e podem ser filtrados por um chip próprio.
 - **Mais pedidos:** ranking calculado a partir dos pedidos que não foram cancelados. Mostra só o que pode ser comprado agora e some quando há filtro ativo.
 - **Pedir de novo:** repete um pedido antigo usando preço e estoque atuais. Avisa o que ficou de fora ("Indisponível agora: Picanha na brasa") e o que foi limitado pelo estoque.
-- **Saudação personalizada:** "Olá, Maria! Entregar em …" para quem já fez um pedido antes.
+- **Saudação personalizada:** "Olá, Maria! Entregar em …" para quem já fez um pedido antes. Tocar no cartão mostra os dados do cliente e permite editá-los (`PUT /api/clientes/{id}`); "Trocar perfil" alterna entre clientes, também em "Meus pedidos".
 - **Animações discretas:** contador do carrinho, entrada da barra inferior, confirmação do pedido e coração. Todas são desligadas com `prefers-reduced-motion`.
 
 ### `/menu-html-js`
@@ -185,6 +186,55 @@ Diferenciais da spec e extras:
 
 ---
 
+## Arquitetura
+
+O `/react-app` é uma SPA com **arquitetura modular por funcionalidade** (_feature-based_). O código é agrupado pelo que faz no negócio (catálogo, carrinho, pedidos…), e não pelo tipo de arquivo. Cada feature reúne seus componentes, hooks, estilos, serviço de API e testes. O que é comum a todas fica em `shared/`. Assim, mexer no carrinho, por exemplo, não exige procurar arquivos espalhados pelo projeto.
+
+Dentro de cada feature, o código segue quatro camadas com dependência em um só sentido:
+
+```
+Componentes (features/*, shared/ui)        o que a pessoa vê e aciona
+        │
+Estado e hooks (useApi, CartContext…)      loading/erro/sucesso, carrinho, favoritos, filtros
+        │
+Serviços (features/*/api.ts)               uma função por endpoint do contrato
+        │
+Infraestrutura (shared/api/httpClient)     fetch, URL base, timeout, erros tipados, validação Zod
+        │
+API REST  ou  MSW (mock com o mesmo contrato)
+```
+
+- **Componentes não chamam `fetch`.** Eles usam hooks, que chamam serviços, que passam pelo `httpClient`. Trocar o mock pela API real é só configuração (`VITE_USE_MOCK` / `VITE_API_URL`).
+- **Fluxo de estado unidirecional** (no estilo Flux): o componente dispara uma ação, o reducer puro calcula o novo estado e a interface se redesenha. O estado vive no lugar mais próximo de quem o usa:
+  - estado local com `useState` (detalhe aberto, aviso);
+  - URL para busca e filtros (link compartilhável, voltar do navegador funciona);
+  - Context + `useReducer` para o carrinho, usado em várias telas;
+  - store externo para os favoritos.
+- **Regras de negócio em funções puras**, fora dos componentes: reducer do carrinho, filtros, ranking de mais pedidos e planejamento do "pedir de novo". Por isso dá para testá-las sem renderizar nada.
+- **Fronteira validada:** todo dado que entra (resposta da API ou `localStorage`) passa por um schema Zod. Os tipos TypeScript são derivados desses schemas.
+
+**Organização das pastas:**
+
+```
+react-app/src/
+  app/          rotas e layout (cabeçalho, provider da aba do carrinho)
+  features/
+    catalog/    lista, busca, filtros, card, detalhe, mais pedidos
+    cart/       estado (Context + useReducer), Stepper, barra, aba lateral
+    customers/  formulário (cadastro e edição), seleção de cliente, saudação
+    checkout/   revisão e confirmação
+    orders/     histórico, comprovante, pedir de novo
+    favorites/  store de favoritos
+  shared/
+    api/        httpClient, useApi, schemas Zod
+    ui/         Button, Sheet (dialog), Badge, Skeleton, EmptyState, ErrorState…
+    lib/        formatCurrency, formatDate, storage seguro
+    styles/     tokens e estilos globais
+  mocks/        handlers MSW, seed, "banco" em localStorage
+```
+
+---
+
 ## Decisões técnicas
 
 **Stack do `/react-app`:**
@@ -201,26 +251,6 @@ Diferenciais da spec e extras:
 | ESLint + Prettier        | 9 / 3      | Inclui `jsx-a11y` e as regras de hooks                                                                     |
 
 Não há biblioteca de UI: os componentes são próprios (CSS Modules + custom properties), para ter identidade visual em vez de interface genérica.
-
-**Organização por funcionalidade**, não por tipo de arquivo:
-
-```
-react-app/src/
-  app/          rotas e layout (cabeçalho, provider da aba do carrinho)
-  features/
-    catalog/    lista, busca, filtros, card, detalhe, mais pedidos
-    cart/       estado (Context + useReducer), Stepper, barra, aba lateral
-    customers/  formulário, seleção de cliente, saudação
-    checkout/   revisão e confirmação
-    orders/     histórico, comprovante, pedir de novo
-    favorites/  store de favoritos
-  shared/
-    api/        httpClient, useApi, schemas Zod
-    ui/         Button, Sheet (dialog), Badge, Skeleton, EmptyState, ErrorState…
-    lib/        formatCurrency, formatDate, storage seguro
-    styles/     tokens e estilos globais
-  mocks/        handlers MSW, seed, "banco" em localStorage
-```
 
 **Camada de API.** Todas as chamadas passam por `shared/api/httpClient.ts`, que:
 
@@ -278,14 +308,16 @@ Um único helper `el()` cria todos os elementos, sempre com `textContent`. Os ev
 
 ## Testes e qualidade
 
-**81 testes** (Vitest + React Testing Library), todos passando, além de ESLint, checagem de tipos e Prettier sem avisos. Os testes cobrem:
+**84 testes** (Vitest + React Testing Library), todos passando, além de ESLint, checagem de tipos e Prettier sem avisos. Os testes cobrem:
 
 - **Regras puras:** reducer do carrinho (limites de estoque, quantidade inválida, totais em centavos), filtros, ranking de mais pedidos, planejamento do "pedir de novo", formatação em R$ e leitura segura do `localStorage`.
 - **Infraestrutura:** httpClient (timeout x cancelamento, erro de rede, resposta fora do contrato, mensagem do corpo de erro), `useApi` (cancelamento e retry), regras do mock (recálculo de preço, 409 de estoque).
 - **Fluxos de tela:**
-  - catálogo: loading, busca sem acento, filtros pela URL, sem resultados, erro e retry, favoritos, mais pedidos, saudação, carrinho no celular e no desktop, detalhe;
+  - catálogo: loading, busca sem acento, filtros pela URL, sem resultados, erro e retry, favoritos, mais pedidos, saudação, troca de perfil e edição de dados, carrinho no celular e no desktop, detalhe;
   - checkout: confirmação limpa o carrinho, erro preserva os itens;
-  - histórico, comprovante e "pedir de novo".
+  - histórico (com troca de perfil), comprovante e "pedir de novo".
+
+Navegador usado nos testes manuais: Google Chrome atualizado, no desktop e com emulação de celular (360, 768 e 1366 px).
 
 ---
 
@@ -294,9 +326,7 @@ Um único helper `el()` cria todos os elementos, sempre com `textContent`. Os ev
 - **Sem integração com API real.** Os endpoints foram simulados com MSW seguindo o contrato da spec; com `VITE_USE_MOCK=false` o app chama `VITE_API_URL`, mas isso não foi testado contra a API Spring.
 - **Identificação sem autenticação.** Como a spec dispensa autenticação, a finalização lista os clientes cadastrados para escolher quem recebe. Num produto real, isso viria do login.
 - **"Mais pedidos" usa `GET /api/pedidos` sem filtro.** Numa API real o ideal seria um endpoint agregado, sem trafegar pedidos de outros clientes.
-- **Edição de cliente** (`PUT /api/clientes/{id}`) existe no mock e no client HTTP, mas não tem tela.
 - **A página HTML não finaliza pedido.** A spec pede pedido com quantidade e total; checkout, histórico e "pedir de novo" ficam só no React.
-- **Compatibilidade:** testado no Google Chrome atualizado (desktop e emulação de celular). Firefox e Safari não foram testados.
 - **Fora do escopo por decisão:** modo totem/autoatendimento e tema escuro. Os tokens de cor já estão em custom properties, o que facilitaria um tema alternativo.
 - **Deploy:** pendente.
 
@@ -340,4 +370,4 @@ Geradas no Chrome em 360 px (celular, densidade 2x), 768 px (tablet) e 1366 px (
 
 ## Uso de IA
 
-Usei o Claude (Anthropic) como par de programação: discussão de decisões, revisão de código e geração pontual de boilerplate e testes. Todo o código foi revisado por mim, e sei explicar e alterar qualquer trecho.
+Usei o Claude (Anthropic) como par de programação: discussão de decisões, revisão de código e geração pontual de boilerplate e testes. Todo o código foi revisado por mim.
