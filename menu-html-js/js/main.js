@@ -2,6 +2,7 @@ import { createCart } from './cart.js'
 import { loadCardapio } from './data.js'
 import { createFavoritos } from './favorites.js'
 import { filterProdutos, listCategorias } from './filters.js'
+import { el, icon } from './dom.js'
 import { plural } from './format.js'
 import {
   addButtonState,
@@ -29,6 +30,7 @@ const ui = {
   drawer: $('#pedido'),
   cart: $('[data-cart]'),
   announcer: $('[data-announcer]'),
+  undo: $('[data-undo]'),
   summary: {
     headerCount: $('[data-cart-count]'),
     bar: $('[data-cart-bar]'),
@@ -41,6 +43,9 @@ const desktop = window.matchMedia('(min-width: 1024px)')
 const state = { produtos: [], maisPedidos: [], busca: '', categoria: '', favoritos: false }
 const favoritos = createFavoritos()
 let cart = null
+// Tempo para desfazer: suficiente para perceber o engano sem deixar a faixa para sempre
+const UNDO_MS = 5000
+let desfazer = null
 
 function announce(message) {
   // Limpa antes para o leitor de tela repetir mensagens iguais em sequencia
@@ -48,7 +53,30 @@ function announce(message) {
   requestAnimationFrame(() => (ui.announcer.textContent = message))
 }
 
+function showUndo(mensagem, snapshot) {
+  clearTimeout(desfazer?.timer)
+  desfazer = { snapshot, timer: setTimeout(hideUndo, UNDO_MS) }
+  ui.undo.className = 'undo'
+  ui.undo.replaceChildren(
+    el('span', { text: mensagem }),
+    el('button', { className: 'undo-button', attrs: { type: 'button' }, dataset: { undoAction: '' } }, [
+      icon('undo'),
+      el('span', { text: 'Desfazer' }),
+    ]),
+  )
+}
+
+function hideUndo() {
+  clearTimeout(desfazer?.timer)
+  desfazer = null
+  ui.undo.className = ''
+  ui.undo.replaceChildren()
+}
+
 function renderCatalog() {
+  // Sem cardapio carregado (erro ou carregando), busca e filtros nao podem apagar a
+  // mensagem de erro e o "Tentar novamente"
+  if (!cart) return
   const filtros = { ...state, somenteIds: state.favoritos ? favoritos.ids : null }
   const visiveis = filterProdutos(state.produtos, filtros)
   ui.count.textContent = plural(visiveis.length, 'produto', 'produtos')
@@ -267,10 +295,11 @@ function bindEvents() {
       const id = Number(step.dataset.id)
       const produto = state.produtos.find((p) => p.id === id)
       const removeu = cart.quantidade(id) + Number(step.dataset.step) === 0
+      const antes = cart.snapshot()
       cart.set(id, cart.quantidade(id) + Number(step.dataset.step))
       syncAddButton(produto)
       if (removeu) {
-        announce(`${produto.nome} removido do pedido.`)
+        showUndo(`${produto.nome} saiu do pedido.`, antes)
         $('#pedido-titulo').focus()
       } else {
         // O carrinho foi redesenhado: devolve o foco ao mesmo botao
@@ -279,11 +308,20 @@ function bindEvents() {
       return
     }
     if (event.target.closest('[data-action="clear-cart"]')) {
+      const antes = cart.snapshot()
       cart.clear()
       state.produtos.forEach(syncAddButton)
-      announce('Pedido limpo.')
+      showUndo('Pedido limpo.', antes)
       $('#pedido-titulo').focus()
     }
+  })
+
+  ui.undo.addEventListener('click', (event) => {
+    if (!event.target.closest('[data-undo-action]') || !desfazer) return
+    cart.restore(desfazer.snapshot)
+    state.produtos.forEach(syncAddButton)
+    hideUndo()
+    $('#pedido-titulo').focus()
   })
 }
 
@@ -303,6 +341,7 @@ async function start() {
     Object.assign(state, await loadCardapio())
   } catch (error) {
     ui.count.textContent = ''
+    ui.top.hidden = true
     renderState(ui.catalog, {
       tipo: 'error',
       titulo: 'Não foi possível carregar o cardápio',
@@ -315,6 +354,7 @@ async function start() {
   }
 
   if (state.produtos.length === 0) {
+    ui.top.hidden = true
     renderState(ui.catalog, {
       titulo: 'Cardápio indisponível',
       texto: 'Nenhum produto foi cadastrado ainda. Volte mais tarde.',

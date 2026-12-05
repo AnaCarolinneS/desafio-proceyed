@@ -59,12 +59,35 @@ export function createCart(produtos, onChange) {
       return true
     },
 
-    add: (id, quantidade = 1) => api.set(id, api.quantidade(id) + quantidade),
+    // "add" so acrescenta; diminuir e com set
+    add: (id, quantidade = 1) =>
+      Number.isInteger(quantidade) && quantidade > 0
+        ? api.set(id, api.quantidade(id) + quantidade)
+        : false,
 
     clear() {
       if (items.size === 0) return
       items.clear()
       commit()
+    },
+
+    // Copia de [id, quantidade] na ordem atual, para o "Desfazer"
+    snapshot: () => [...items],
+
+    // Devolve itens removidos na posicao em que estavam. Item que voltou ao pedido
+    // por outro caminho fica como esta; estoque e disponibilidade valem de novo.
+    restore(snapshot) {
+      const lista = [...items]
+      snapshot.forEach(([id, quantidade], index) => {
+        const produto = catalogo.get(id)
+        if (items.has(id) || !produto || !isAvailable(produto)) return
+        lista.splice(Math.min(index, lista.length), 0, [id, Math.min(quantidade, produto.estoque)])
+      })
+      if (lista.length === items.size) return false
+      items.clear()
+      for (const [id, quantidade] of lista) items.set(id, quantidade)
+      commit()
+      return true
     },
 
     lines() {

@@ -75,6 +75,10 @@
         <circle cx="18.5" cy="17.5" r="3.5" />
         <circle cx="5.5" cy="17.5" r="3.5" />
       </symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24">
+        <path d="M9 14 4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+      </symbol>
       <symbol id="i-dish" viewBox="0 0 24 24">
         <path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V5M10 5h4" />
       </symbol>
@@ -100,7 +104,7 @@
           </button>
           <button class="cart-link" type="button" aria-haspopup="dialog" data-open-cart>
             <svg class="icon" aria-hidden="true"><use href="#i-bag" /></svg>
-            <span>Pedido</span>
+            <span class="cart-label">Pedido</span>
             <span class="cart-count" data-cart-count>0</span>
             <span class="visually-hidden">itens</span>
           </button>
@@ -171,7 +175,9 @@
           </div>
         </div>
 
-        <section class="top" aria-labelledby="mais-pedidos-titulo" data-mais-pedidos hidden>
+        <!-- Visivel desde o inicio (com espaco reservado): se aparecesse so depois do JSON,
+             empurraria o cardapio para baixo enquanto a pessoa ja esta olhando -->
+        <section class="top" aria-labelledby="mais-pedidos-titulo" data-mais-pedidos>
           <h2 id="mais-pedidos-titulo" class="top-title">
             <svg class="icon" aria-hidden="true"><use href="#i-flame" /></svg>
             Mais pedidos
@@ -219,6 +225,8 @@
             <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
           </button>
         </div>
+        <!-- Sempre presente: leitores de tela so anunciam mudancas em regioes que ja existiam -->
+        <div role="status" data-undo></div>
         <div data-cart></div>
       </div>
     </dialog>

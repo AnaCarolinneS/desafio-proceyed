@@ -232,6 +232,18 @@ img {
   }
 }
 
+/* 320px: o "Pedido" vira so icone + contador; o nome continua para leitores de tela */
+@media (max-width: 359px) {
+  .cart-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
 .cart-count {
   min-width: 1.5rem;
   padding: 0 var(--space-1);
@@ -412,6 +424,8 @@ h1 {
   /* Referencia do offsetLeft dos chips, usado para centralizar o ativo */
   position: relative;
   display: flex;
+  /* Altura dos chips reservada antes do JSON chegar: a lista nao "pula" */
+  min-height: calc(var(--touch-target) + var(--space-1));
   gap: var(--space-2);
   overflow-x: auto;
   padding-bottom: var(--space-1);
@@ -491,6 +505,8 @@ h1 {
 }
 
 .count {
+  /* Uma linha reservada: o "18 produtos" chega depois sem deslocar a lista */
+  min-height: 1.5em;
   margin: var(--space-3) 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
@@ -759,6 +775,48 @@ h1 {
   font-size: var(--text-lg);
 }
 
+.undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: var(--text-sm);
+}
+
+.undo-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.undo-button:hover {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+/* O azul do foco some sobre a faixa escura */
+.undo-button:focus-visible {
+  outline-color: currentColor;
+}
+
+.undo-button .icon {
+  width: 16px;
+  height: 16px;
+}
+
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -871,7 +929,26 @@ h1 {
   color: var(--color-primary);
 }
 
+/* Altura medida da faixa ja carregada (celular / desktop) */
+[data-mais-pedidos-list]:empty {
+  min-height: 165px;
+}
+
+@media (min-width: 1024px) {
+  [data-mais-pedidos-list]:empty {
+    min-height: 116px;
+  }
+}
+
+/* Enquanto carrega, o rodape fica abaixo da dobra: nao aparece para logo depois sumir */
+[data-catalog][aria-busy="true"] {
+  min-height: 100vh;
+}
+
 .top-list {
+  /* Ancora os textos .visually-hidden dos botoes: sem isso eles escapam da
+     rolagem e alargam a pagina inteira no celular */
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(240px, 1fr);
