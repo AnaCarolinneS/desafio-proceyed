@@ -12,6 +12,34 @@
   outline: none;
 }
 
+.undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: var(--text-sm);
+}
+
+/* Seletor composto: precisa vencer as regras do Button ghost, de outro arquivo */
+.undo .undoButton {
+  flex: none;
+  color: inherit;
+  font-weight: 700;
+}
+
+.undo .undoButton:not(:disabled):hover {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+/* O azul do foco some sobre a faixa escura */
+.undo .undoButton:focus-visible {
+  outline-color: currentColor;
+}
+
 .clear {
   align-self: flex-end;
   margin: calc(var(--space-2) * -1) calc(var(--space-3) * -1) 0 0;

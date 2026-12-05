@@ -151,6 +151,27 @@ describe('CatalogPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('desfaz a remoção de um item', async () => {
+    const user = userEvent.setup()
+    renderCatalog()
+    await waitForCatalog()
+    await user.click(
+      screen.getByRole('button', { name: 'Adicionar Risoto de cogumelos ao carrinho' }),
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Carrinho, 1 item' }))
+    const dialog = screen.getByRole('dialog', { name: 'Carrinho' })
+    await user.click(within(dialog).getByRole('button', { name: 'Remover Risoto de cogumelos' }))
+    expect(within(dialog).getByText('Seu carrinho está vazio.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('status')).toHaveTextContent(
+      'Risoto de cogumelos saiu do carrinho.',
+    )
+
+    await user.click(within(dialog).getByRole('button', { name: 'Desfazer' }))
+    expect(within(dialog).getByText('Risoto de cogumelos')).toBeInTheDocument()
+    expect(within(dialog).getByRole('heading', { name: 'Seu pedido' })).toHaveFocus()
+  })
+
   it('no desktop, abre a aba do carrinho ao adicionar', async () => {
     const user = userEvent.setup()
     vi.stubGlobal('matchMedia', (media: string) => ({ matches: true, media }))

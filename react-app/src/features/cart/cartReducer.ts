@@ -14,7 +14,13 @@ export const cartItemSchema = z.object({
 })
 export type CartItem = z.infer<typeof cartItemSchema>
 
-export const cartStateSchema = z.object({ items: z.array(cartItemSchema) })
+// Alem dos tipos, as regras do carrinho: um item por produto e quantidade dentro do
+// estoque. Um carrinho salvo que fure isso (editado a mao, versao antiga) e descartado.
+export const cartStateSchema = z.object({
+  items: z
+    .array(cartItemSchema.refine((item) => item.quantidade <= item.estoque))
+    .refine((items) => new Set(items.map((i) => i.produtoId)).size === items.length),
+})
 export type CartState = z.infer<typeof cartStateSchema>
 
 export type CartAction =
@@ -22,6 +28,7 @@ export type CartAction =
   | { type: 'setQuantity'; produtoId: number; quantidade: number }
   | { type: 'remove'; produtoId: number }
   | { type: 'clear' }
+  | { type: 'restore'; items: CartItem[] }
 
 export const emptyCart: CartState = { items: [] }
 
@@ -38,7 +45,8 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'add': {
       const { produto, quantidade = 1 } = action
-      if (!isAvailable(produto) || !Number.isFinite(quantidade)) return state
+      // "add" so acrescenta; diminuir e com setQuantity
+      if (!isAvailable(produto) || !Number.isFinite(quantidade) || quantidade <= 0) return state
 
       const existing = state.items.find((item) => item.produtoId === produto.id)
       const next = clamp((existing?.quantidade ?? 0) + quantidade, produto.estoque)
@@ -82,6 +90,17 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
 
     case 'clear':
       return state.items.length === 0 ? state : emptyCart
+
+    // "Desfazer": devolve itens removidos na posicao em que estavam. Item que voltou
+    // ao carrinho por outro caminho nesse meio-tempo fica como esta.
+    case 'restore': {
+      const items = [...state.items]
+      action.items.forEach((item, index) => {
+        if (items.some((i) => i.produtoId === item.produtoId)) return
+        items.splice(Math.min(index, items.length), 0, item)
+      })
+      return items.length === state.items.length ? state : { items }
+    }
   }
 }
 

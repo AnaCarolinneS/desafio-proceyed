@@ -1,7 +1,14 @@
-import { useEffect, useMemo, useReducer, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
 import { readStorage, removeStorage, writeStorage } from '../../shared/lib/storage'
 import { CartContext } from './CartContext'
-import { cartCount, cartReducer, cartStateSchema, cartTotal, emptyCart } from './cartReducer'
+import {
+  cartCount,
+  cartReducer,
+  cartStateSchema,
+  cartTotal,
+  emptyCart,
+  type CartAction,
+} from './cartReducer'
 
 export const CART_STORAGE_KEY = 'proceyed:cart'
 
@@ -22,9 +29,27 @@ export function CartProvider({ children, persist = true }: CartProviderProps) {
     else writeStorage(CART_STORAGE_KEY, state)
   }, [persist, state])
 
+  const [locked, setLocked] = useState(false)
+  // Com o pedido em envio, so "clear" passa (o sucesso limpa o carrinho). Qualquer outra
+  // mudanca, de qualquer tela, criaria diferenca entre o enviado e o mostrado.
+  const guardedDispatch = useCallback(
+    (action: CartAction) => {
+      if (locked && action.type !== 'clear') return
+      dispatch(action)
+    },
+    [locked],
+  )
+
   const value = useMemo(
-    () => ({ state, dispatch, total: cartTotal(state), count: cartCount(state) }),
-    [state],
+    () => ({
+      state,
+      dispatch: guardedDispatch,
+      total: cartTotal(state),
+      count: cartCount(state),
+      locked,
+      setLocked,
+    }),
+    [state, guardedDispatch, locked],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

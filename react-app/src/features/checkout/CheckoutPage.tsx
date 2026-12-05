@@ -14,7 +14,7 @@ import { createPedido } from '../orders/api'
 import styles from './CheckoutPage.module.css'
 
 export function CheckoutPage() {
-  const { state, dispatch, total } = useCart()
+  const { state, dispatch, total, setLocked } = useCart()
   const navigate = useNavigate()
   const [clienteId, setClienteId] = useState(readSelectedClienteId)
   const [submitting, setSubmitting] = useState(false)
@@ -45,6 +45,7 @@ export function CheckoutPage() {
       return
     }
     setSubmitting(true)
+    setLocked(true)
     setError(null)
     try {
       const pedido = await createPedido({
@@ -54,7 +55,9 @@ export function CheckoutPage() {
       // RN-005: so limpa o carrinho depois da resposta positiva da API.
       navigate(`/pedidos/${pedido.id}`, { replace: true, state: { confirmado: true } })
       dispatch({ type: 'clear' })
+      setLocked(false)
     } catch (err) {
+      setLocked(false)
       // RN-006: o carrinho fica intacto para a pessoa ajustar e tentar de novo.
       setError(err instanceof ApiError ? err.message : 'Não foi possível enviar o pedido.')
       setSubmitting(false)
@@ -77,7 +80,10 @@ export function CheckoutPage() {
           <h2 id="checkout-cliente" className={styles.sectionTitle}>
             Quem vai receber
           </h2>
-          <CustomerPicker selectedId={clienteId} onSelect={selectCliente} />
+          {/* fieldset disabled trava a troca de cliente e o cadastro durante o envio */}
+          <fieldset disabled={submitting} className={styles.lock}>
+            <CustomerPicker selectedId={clienteId} onSelect={selectCliente} />
+          </fieldset>
         </section>
 
         <div className={styles.side}>

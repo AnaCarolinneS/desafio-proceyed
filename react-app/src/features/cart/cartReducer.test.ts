@@ -1,5 +1,12 @@
 import type { Produto } from '../../shared/api/schemas'
-import { cartCount, cartReducer, cartTotal, emptyCart, type CartState } from './cartReducer'
+import {
+  cartCount,
+  cartReducer,
+  cartStateSchema,
+  cartTotal,
+  emptyCart,
+  type CartState,
+} from './cartReducer'
 
 const produto = (overrides: Partial<Produto> = {}): Produto => ({
   id: 1,
@@ -61,6 +68,43 @@ describe('cartReducer', () => {
       cartReducer(two, { type: 'remove', produtoId: 1 }).items.map((i) => i.produtoId),
     ).toEqual([2])
     expect(cartReducer(two, { type: 'clear' })).toEqual(emptyCart)
+  })
+})
+
+describe('regras do carrinho', () => {
+  it('add com quantidade zero ou negativa não altera o carrinho', () => {
+    const state = withItem(3)
+    expect(cartReducer(state, { type: 'add', produto: produto(), quantidade: -2 })).toBe(state)
+    expect(cartReducer(state, { type: 'add', produto: produto(), quantidade: 0 })).toBe(state)
+  })
+
+  it('descarta carrinho salvo com produto repetido ou acima do estoque', () => {
+    const item = withItem(2).items[0]
+    expect(cartStateSchema.safeParse({ items: [item] }).success).toBe(true)
+    expect(cartStateSchema.safeParse({ items: [item, item] }).success).toBe(false)
+    expect(cartStateSchema.safeParse({ items: [{ ...item, quantidade: 11 }] }).success).toBe(false)
+    expect(cartStateSchema.safeParse({ items: [{ ...item, estoque: 0 }] }).success).toBe(false)
+  })
+})
+
+describe('desfazer remoção', () => {
+  it('devolve os itens removidos na posição original', () => {
+    const cheio = cartReducer(withItem(2), {
+      type: 'add',
+      produto: produto({ id: 2, nome: 'Suco' }),
+    })
+    const semRisoto = cartReducer(cheio, { type: 'remove', produtoId: 1 })
+
+    const restaurado = cartReducer(semRisoto, { type: 'restore', items: cheio.items })
+    expect(restaurado.items).toEqual(cheio.items)
+  })
+
+  it('não duplica um item que já voltou ao carrinho', () => {
+    const removido = cartReducer(withItem(2), { type: 'clear' })
+    const readicionado = cartReducer(removido, { type: 'add', produto: produto(), quantidade: 5 })
+
+    const restaurado = cartReducer(readicionado, { type: 'restore', items: withItem(2).items })
+    expect(restaurado).toBe(readicionado)
   })
 })
 

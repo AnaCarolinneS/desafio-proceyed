@@ -9,6 +9,7 @@ type StepperProps = {
   // 0: no 1 o botao vira lixeira e remove (carrinho). 1: so escolhe quantidade (detalhe).
   min?: 0 | 1
   onChange: (value: number) => void
+  disabled?: boolean
   incrementRef?: Ref<HTMLButtonElement>
   decrementRef?: Ref<HTMLButtonElement>
 }
@@ -20,11 +21,12 @@ export function Stepper({
   max,
   min = 0,
   onChange,
+  disabled = false,
   incrementRef,
   decrementRef,
 }: StepperProps) {
-  const atMax = value >= max
-  const atMin = min === 1 && value <= 1
+  const atMax = disabled || value >= max
+  const atMin = disabled || (min === 1 && value <= 1)
   const removes = min === 0 && value === 1
 
   return (
@@ -52,7 +54,7 @@ export function Stepper({
         className={styles.button}
         aria-label={`Aumentar ${label}`}
         aria-disabled={atMax}
-        title={atMax ? 'Quantidade máxima em estoque' : undefined}
+        title={atMax && !disabled ? 'Quantidade máxima em estoque' : undefined}
         onClick={() => {
           if (!atMax) onChange(value + 1)
         }}

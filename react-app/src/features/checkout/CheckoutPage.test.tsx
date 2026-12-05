@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { server } from '../../mocks/node'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
 import { CART_STORAGE_KEY, CartProvider } from '../cart/CartProvider'
@@ -85,6 +87,36 @@ describe('CheckoutPage', () => {
     expect(alerta).toHaveTextContent('Estoque insuficiente para "Moqueca de banana-da-terra"')
     expect(screen.getByRole('button', { name: /Confirmar pedido/ })).toBeEnabled()
     expect(JSON.parse(localStorage.getItem(CART_STORAGE_KEY)!).items).toHaveLength(1)
+  })
+
+  it('congela o carrinho e o cliente enquanto o pedido é enviado', async () => {
+    const user = userEvent.setup()
+    let responder!: () => void
+    server.use(
+      http.post('*/api/pedidos', async () => {
+        await new Promise<void>((resolve) => (responder = resolve))
+        return HttpResponse.json({ message: 'Falha simulada' }, { status: 500 })
+      }),
+    )
+    renderCheckout([risoto])
+
+    await user.click(await screen.findByRole('radio', { name: /Maria Exemplo/ }))
+    await user.click(screen.getByRole('button', { name: /Confirmar pedido/ }))
+
+    const aumentar = screen.getByRole('button', { name: 'Aumentar Risoto de cogumelos' })
+    expect(aumentar).toHaveAttribute('aria-disabled', 'true')
+    await user.click(aumentar)
+    expect(
+      screen.getByRole('group', { name: 'Quantidade de Risoto de cogumelos' }),
+    ).toHaveTextContent('2')
+    expect(screen.getByRole('radio', { name: /Maria Exemplo/ })).toBeDisabled()
+
+    responder()
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Aumentar Risoto de cogumelos' })).toHaveAttribute(
+      'aria-disabled',
+      'false',
+    )
   })
 
   it('valida o cadastro de cliente com mensagens claras', async () => {

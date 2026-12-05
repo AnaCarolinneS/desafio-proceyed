@@ -6,6 +6,9 @@ export type CartContextValue = {
   dispatch: Dispatch<CartAction>
   total: number
   count: number
+  // Congelado enquanto o pedido e enviado: o que esta na tela e o que foi enviado
+  locked: boolean
+  setLocked: (locked: boolean) => void
 }
 
 export const CartContext = createContext<CartContextValue | null>(null)

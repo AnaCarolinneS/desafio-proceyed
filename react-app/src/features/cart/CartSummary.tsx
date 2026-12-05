@@ -1,12 +1,17 @@
-import { ShoppingBag, Trash2 } from 'lucide-react'
+import { ShoppingBag, Trash2, Undo2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { formatCurrency } from '../../shared/lib/formatCurrency'
 import { Button } from '../../shared/ui/Button'
 import { ProductImage } from '../catalog/ProductImage'
 import { useCart } from './CartContext'
-import { itemSubtotal } from './cartReducer'
+import { itemSubtotal, type CartItem } from './cartReducer'
 import styles from './CartSummary.module.css'
 import { Stepper } from './Stepper'
+
+// Tempo para desfazer: suficiente para perceber o engano sem deixar a faixa para sempre
+const UNDO_MS = 5000
+
+type Desfazer = { mensagem: string; items: CartItem[] }
 
 type CartSummaryProps = {
   title?: string
@@ -15,11 +20,17 @@ type CartSummaryProps = {
 }
 
 export function CartSummary({ title = 'Seu pedido', action }: CartSummaryProps) {
-  const { state, dispatch, total } = useCart()
+  const { state, dispatch, total, locked } = useCart()
   const titleId = useId()
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const [aviso, setAviso] = useState('')
+  const [desfazer, setDesfazer] = useState<Desfazer | null>(null)
   const limpou = useRef(false)
+
+  useEffect(() => {
+    if (!desfazer) return
+    const timer = setTimeout(() => setDesfazer(null), UNDO_MS)
+    return () => clearTimeout(timer)
+  }, [desfazer])
 
   // O botao some junto com os itens: o foco vai para o titulo em vez de cair no <body>.
   // Feito depois da renderizacao, quando o botao ja saiu da tela.
@@ -32,8 +43,22 @@ export function CartSummary({ title = 'Seu pedido', action }: CartSummaryProps) 
 
   function limpar() {
     limpou.current = true
+    setDesfazer({ mensagem: 'Carrinho limpo.', items: state.items })
     dispatch({ type: 'clear' })
-    setAviso('Carrinho limpo.')
+  }
+
+  function mudarQuantidade(item: CartItem, quantidade: number) {
+    // Guarda o carrinho inteiro: o "Desfazer" devolve o item na mesma posicao
+    if (quantidade === 0)
+      setDesfazer({ mensagem: `${item.nome} saiu do carrinho.`, items: state.items })
+    dispatch({ type: 'setQuantity', produtoId: item.produtoId, quantidade })
+  }
+
+  function desfazerRemocao() {
+    if (!desfazer) return
+    dispatch({ type: 'restore', items: desfazer.items })
+    setDesfazer(null)
+    titleRef.current?.focus()
   }
 
   return (
@@ -41,9 +66,18 @@ export function CartSummary({ title = 'Seu pedido', action }: CartSummaryProps) 
       <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>
         {title}
       </h2>
-      <p role="status" className="visually-hidden">
-        {aviso}
-      </p>
+      {/* Sempre montado: leitores de tela so anunciam mudancas em regioes que ja existiam */}
+      <div role="status" className={desfazer ? styles.undo : undefined}>
+        {desfazer && (
+          <>
+            <span>{desfazer.mensagem}</span>
+            <Button variant="ghost" className={styles.undoButton} onClick={desfazerRemocao}>
+              <Undo2 size={16} aria-hidden="true" />
+              Desfazer
+            </Button>
+          </>
+        )}
+      </div>
 
       {state.items.length === 0 ? (
         <div className={styles.empty}>
@@ -62,6 +96,7 @@ export function CartSummary({ title = 'Seu pedido', action }: CartSummaryProps) 
                   imagemUrl={item.imagemUrl}
                   className={styles.thumb}
                   iconSize={22}
+                  sizes="56px"
                   decorative
                 />
                 <div className={styles.info}>
@@ -74,15 +109,14 @@ export function CartSummary({ title = 'Seu pedido', action }: CartSummaryProps) 
                     label={item.nome}
                     value={item.quantidade}
                     max={item.estoque}
-                    onChange={(quantidade) =>
-                      dispatch({ type: 'setQuantity', produtoId: item.produtoId, quantidade })
-                    }
+                    onChange={(quantidade) => mudarQuantidade(item, quantidade)}
+                    disabled={locked}
                   />
                 </div>
               </li>
             ))}
           </ul>
-          <Button variant="ghost" className={styles.clear} onClick={limpar}>
+          <Button variant="ghost" className={styles.clear} onClick={limpar} disabled={locked}>
             <Trash2 size={16} aria-hidden="true" />
             Limpar carrinho
           </Button>
