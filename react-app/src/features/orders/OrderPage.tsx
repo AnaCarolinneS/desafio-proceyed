@@ -28,9 +28,14 @@ export function OrderPage() {
   const fetcher = useCallback(
     async (signal: AbortSignal) => {
       const pedido = await getPedido(pedidoId, signal)
-      // O nome do cliente e complementar: se falhar, o comprovante ainda e exibido.
-      const cliente = await getCliente(pedido.clienteId, signal).catch(() => null)
-      return { pedido, cliente }
+      // RN-007: vale o nome gravado na compra. So sem ele (API antiga) busca o cliente
+      // atual, e uma falha nessa busca nao impede o comprovante.
+      const nomeCliente =
+        pedido.nomeCliente ??
+        (await getCliente(pedido.clienteId, signal)
+          .then((c) => c.nome)
+          .catch(() => null))
+      return { pedido, nomeCliente }
     },
     [pedidoId],
   )
@@ -67,7 +72,7 @@ export function OrderPage() {
     )
   }
 
-  const { pedido, cliente } = state.data
+  const { pedido, nomeCliente } = state.data
 
   return (
     <div className={styles.page}>
@@ -99,10 +104,10 @@ export function OrderPage() {
               <time dateTime={pedido.dataCriacao}>{formatDateTime(pedido.dataCriacao)}</time>
             </dd>
           </div>
-          {cliente && (
+          {nomeCliente && (
             <div>
               <dt>Cliente</dt>
-              <dd>{cliente.nome}</dd>
+              <dd>{nomeCliente}</dd>
             </div>
           )}
           <div>

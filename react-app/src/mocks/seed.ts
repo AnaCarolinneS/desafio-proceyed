@@ -1,4 +1,4 @@
-import type { Cliente, Pedido, Produto } from '../shared/api/schemas'
+import type { Cliente, Endereco, Pedido, Produto } from '../shared/api/schemas'
 
 // BASE_URL mantem as imagens funcionando se o app for publicado em subpasta.
 const imagem = (arquivo: string) => `${import.meta.env.BASE_URL}images/produtos/${arquivo}.webp`
@@ -185,7 +185,7 @@ export const seedProdutos: Produto[] = [
     estoque: 8,
   },
 ]
-const enderecoJoao = {
+const enderecoJoao: Endereco = {
   cep: '20000-000',
   logradouro: 'Avenida Atlântica Fictícia',
   numero: '45',
@@ -194,7 +194,7 @@ const enderecoJoao = {
   uf: 'RJ',
 }
 
-const enderecoMaria = {
+const enderecoMaria: Endereco = {
   cep: '01000-000',
   logradouro: 'Rua das Laranjeiras',
   numero: '120',
@@ -226,6 +226,7 @@ export const seedPedidos: Pedido[] = [
   {
     id: 1,
     clienteId: 1,
+    nomeCliente: 'Maria Exemplo',
     dataCriacao: '2026-11-20T19:42:00.000Z',
     status: 'ENTREGUE',
     enderecoEntrega: enderecoMaria,
@@ -250,6 +251,7 @@ export const seedPedidos: Pedido[] = [
   {
     id: 2,
     clienteId: 1,
+    nomeCliente: 'Maria Exemplo',
     dataCriacao: '2026-11-28T12:15:00.000Z',
     status: 'CANCELADO',
     enderecoEntrega: enderecoMaria,
@@ -267,6 +269,7 @@ export const seedPedidos: Pedido[] = [
   {
     id: 3,
     clienteId: 2,
+    nomeCliente: 'João Teste',
     dataCriacao: '2026-11-22T20:05:00.000Z',
     status: 'ENTREGUE',
     enderecoEntrega: enderecoJoao,
@@ -298,6 +301,7 @@ export const seedPedidos: Pedido[] = [
   {
     id: 4,
     clienteId: 2,
+    nomeCliente: 'João Teste',
     dataCriacao: '2026-11-30T19:30:00.000Z',
     status: 'ENTREGUE',
     enderecoEntrega: enderecoJoao,
@@ -322,6 +326,7 @@ export const seedPedidos: Pedido[] = [
   {
     id: 5,
     clienteId: 1,
+    nomeCliente: 'Maria Exemplo',
     dataCriacao: '2026-12-01T13:10:00.000Z',
     status: 'ENTREGUE',
     enderecoEntrega: enderecoMaria,

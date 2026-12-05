@@ -117,6 +117,18 @@ describe('OrdersPage', () => {
     expect(screen.getByRole('button', { name: 'Imprimir comprovante' })).toBeInTheDocument()
   })
 
+  it('comprovante mostra o nome da compra mesmo sem a API de clientes', async () => {
+    server.use(
+      http.get('*/api/clientes/:id', () =>
+        HttpResponse.json({ message: 'fora do ar' }, { status: 500 }),
+      ),
+    )
+    renderAt('/pedidos/1')
+
+    expect(await screen.findByRole('heading', { name: 'Pedido nº 1' })).toBeInTheDocument()
+    expect(screen.getByText('Maria Exemplo')).toBeInTheDocument()
+  })
+
   it('mostra erro quando o pedido não existe', async () => {
     renderAt('/pedidos/999')
     expect(await screen.findByRole('alert')).toHaveTextContent('Pedido não encontrado.')

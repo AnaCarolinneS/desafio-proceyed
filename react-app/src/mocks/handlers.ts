@@ -150,8 +150,15 @@ export const handlers = [
       return apiError(422, 'Unprocessable Entity', 'Cliente não encontrado.', request)
     }
 
-    const itens: Pedido['itens'] = []
+    // Linhas repetidas do mesmo produto viram uma so: o estoque e validado contra o
+    // total pedido (2 + 2 de um produto com 3 em estoque precisa ser recusado).
+    const quantidades = new Map<number, number>()
     for (const { produtoId, quantidade } of body.data.itens) {
+      quantidades.set(produtoId, (quantidades.get(produtoId) ?? 0) + quantidade)
+    }
+
+    const itens: Pedido['itens'] = []
+    for (const [produtoId, quantidade] of quantidades) {
       const produto = db.produtos.find((p) => p.id === produtoId)
       if (!produto) {
         return apiError(422, 'Unprocessable Entity', `Produto ${produtoId} não existe.`, request)
@@ -186,6 +193,7 @@ export const handlers = [
     const pedido: Pedido = {
       id: nextId(db.pedidos),
       clienteId: body.data.clienteId,
+      nomeCliente: cliente.nome,
       dataCriacao: new Date().toISOString(),
       status: 'RECEBIDO',
       enderecoEntrega: structuredClone(cliente.endereco),

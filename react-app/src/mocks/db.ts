@@ -36,7 +36,12 @@ function removeStaleDbs() {
   }
 }
 
+// Reserva para quando o localStorage nao grava (modo privado, cota cheia). Sem ela,
+// a proxima leitura voltaria ao seed e a operacao "confirmada" sumiria.
+let memoria: MockDb | null = null
+
 export function readDb(): MockDb {
+  if (memoria) return structuredClone(memoria)
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
@@ -55,8 +60,9 @@ export function readDb(): MockDb {
 export function writeDb(db: MockDb): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db))
+    memoria = null
   } catch {
-    // Storage cheio ou bloqueado (modo privado): o mock segue funcionando so em memoria
+    memoria = structuredClone(db)
   }
 }
 

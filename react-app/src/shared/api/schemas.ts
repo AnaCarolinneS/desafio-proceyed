@@ -13,6 +13,37 @@ export const produtoSchema = z.object({
 export const produtosSchema = z.array(produtoSchema)
 export type Produto = z.infer<typeof produtoSchema>
 
+// Fonte unica das UFs: o formulario e o mock da API validam com a mesma lista.
+export const UFS = [
+  'AC',
+  'AL',
+  'AP',
+  'AM',
+  'BA',
+  'CE',
+  'DF',
+  'ES',
+  'GO',
+  'MA',
+  'MT',
+  'MS',
+  'MG',
+  'PA',
+  'PB',
+  'PR',
+  'PE',
+  'PI',
+  'RJ',
+  'RN',
+  'RS',
+  'RO',
+  'RR',
+  'SC',
+  'SP',
+  'SE',
+  'TO',
+] as const
+
 export const enderecoSchema = z.object({
   cep: z.string().regex(/^\d{5}-?\d{3}$/),
   logradouro: z.string().min(1),
@@ -20,7 +51,7 @@ export const enderecoSchema = z.object({
   complemento: z.string().optional(),
   bairro: z.string().min(1),
   cidade: z.string().min(1),
-  uf: z.string().length(2),
+  uf: z.enum(UFS),
 })
 export type Endereco = z.infer<typeof enderecoSchema>
 
@@ -61,6 +92,9 @@ export const pedidoSchema = z.object({
   status: statusPedidoSchema,
   // Copia do endereco no momento da compra: editar o cliente depois nao altera pedidos antigos.
   enderecoEntrega: enderecoSchema,
+  // Nome no momento da compra, pelo mesmo motivo. Opcional para aceitar uma API que
+  // ainda nao o envie: nesse caso o comprovante busca o cliente atual.
+  nomeCliente: z.string().min(1).optional(),
   itens: z.array(itemPedidoSchema).min(1),
   total: z.number().nonnegative(),
 })

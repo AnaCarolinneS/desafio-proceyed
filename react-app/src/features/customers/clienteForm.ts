@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Cliente, ClienteInput } from '../../shared/api/schemas'
+import { UFS, type Cliente, type ClienteInput } from '../../shared/api/schemas'
 
 const obrigatorio = (campo: string) => z.string().trim().min(1, `Informe ${campo}.`)
 
@@ -18,7 +18,9 @@ export const clienteFormSchema = z.object({
   complemento: z.string().trim(),
   bairro: obrigatorio('o bairro'),
   cidade: obrigatorio('a cidade'),
-  uf: obrigatorio('a UF').regex(/^[A-Za-z]{2}$/, 'Use a sigla com 2 letras.'),
+  uf: obrigatorio('a UF')
+    .regex(/^[A-Za-z]{2}$/, 'Use a sigla com 2 letras.')
+    .refine((uf) => (UFS as readonly string[]).includes(uf.toUpperCase()), 'UF inexistente.'),
 })
 export type ClienteFormValues = z.infer<typeof clienteFormSchema>
 
@@ -43,7 +45,7 @@ export function toClienteInput(values: ClienteFormValues): ClienteInput {
     email: email.toLowerCase(),
     endereco: {
       ...endereco,
-      uf: endereco.uf.toUpperCase(),
+      uf: endereco.uf.toUpperCase() as ClienteInput['endereco']['uf'],
       ...(complemento ? { complemento } : {}),
     },
   }
