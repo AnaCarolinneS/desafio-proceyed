@@ -39,6 +39,7 @@ export function ProductDetail({ produto, onAdded }: ProductDetailProps) {
         imagemUrl={produto.imagemUrl}
         className={styles.media}
         iconSize={56}
+        sizes="(min-width: 600px) 560px, 100vw"
       />
 
       <div className={styles.body}>

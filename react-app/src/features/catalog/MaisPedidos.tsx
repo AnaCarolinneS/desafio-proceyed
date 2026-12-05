@@ -46,6 +46,7 @@ export function MaisPedidos({ produtos, onOpen }: MaisPedidosProps) {
                   imagemUrl={produto.imagemUrl}
                   className={styles.media}
                   iconSize={28}
+                  sizes="64px"
                 />
                 <span className={styles.info}>
                   <span className={styles.rank} aria-hidden="true">
