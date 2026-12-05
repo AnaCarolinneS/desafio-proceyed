@@ -25,6 +25,7 @@ Delivery de um restaurante único (fictício), pensado primeiro para o celular.
 - [Arquitetura](#arquitetura)
 - [Stack](#stack)
 - [Acessibilidade e segurança](#acessibilidade-e-segurança)
+- [Desempenho (Lighthouse)](#desempenho-lighthouse)
 - [Testes](#testes)
 - [Limitações](#limitações)
 - [Capturas de tela](#capturas-de-tela)
@@ -70,9 +71,10 @@ Cada push na `main` roda lint e testes e, se passarem, publica as duas entregas 
 
 O mock ([MSW](https://mswjs.io), em `react-app/src/mocks/`) implementa os endpoints da seção 7 da spec: clientes (`GET`, `POST`, `PUT`), produtos (`GET`) e pedidos (`GET`, `POST`).
 
-- O front envia só `{ clienteId, itens: [{ produtoId, quantidade }] }`. O mock calcula preços e total, valida o estoque e grava o preço unitário no pedido (RN-007).
+- O front envia só `{ clienteId, itens: [{ produtoId, quantidade }] }`. O mock calcula preços e total, valida o estoque somando linhas repetidas do mesmo produto e grava no pedido o preço unitário, o nome do cliente e o endereço da compra (RN-007).
+- `nomeCliente` é um campo extra do pedido. Se a API real não o enviar, o comprovante busca o cliente atual.
 - Erros no formato do Spring: produto indisponível retorna `409` e cliente inexistente `422`.
-- Latência aleatória de 300 a 1000 ms e dados persistidos no `localStorage`.
+- Latência aleatória de 300 a 1000 ms e dados persistidos no `localStorage`, com cópia em memória se o navegador não deixar gravar.
 - Para forçar erro: `?mockError=1` (tudo) ou `?mockError=produtos|clientes|pedidos`.
 
 Não há segredos no projeto e todos os dados são fictícios.
@@ -87,12 +89,12 @@ Não há segredos no projeto e todos os dados são fictícios.
 | RF-02 Cardápio       | Cards com foto, descrição, categoria, preço e disponibilidade (texto e ícone, não só cor).                                           |
 | RF-03 Busca/filtros  | Busca sem depender de acento, chips de categoria com setas, favoritos e "Limpar filtros". Filtros ficam na URL.                      |
 | RF-04 Detalhe        | Folha inferior no celular, modal no desktop, quantidade limitada ao estoque.                                                         |
-| RF-05 Carrinho       | Seletor de quantidade sem campo numérico (só inteiros válidos), miniatura do produto, subtotal, total e "Limpar carrinho".           |
+| RF-05 Carrinho       | Seletor de quantidade sem campo numérico (só inteiros válidos), miniatura, subtotal, total, "Limpar carrinho" e "Desfazer".          |
 | RF-06 Finalização    | Escolher ou cadastrar cliente, revisar e confirmar. O carrinho só é limpo após 2xx (RN-005) e é preservado em caso de erro (RN-006). |
 | RF-07 Histórico      | Pedidos com número, data, status e total, por cliente.                                                                               |
 | RF-08 Comprovante    | Todos os campos da spec, com os valores da compra (RN-007) e layout de impressão.                                                    |
 | RF-09 Estados        | Skeleton, erro com "Tentar novamente", vazio com ação e confirmações por `aria-live`. Nenhum `alert()`.                              |
-| RF-10 Responsividade | Verificado em 360, 768 e 1366 px, sem rolagem horizontal.                                                                            |
+| RF-10 Responsividade | Verificado de 320 a 1366 px, sem rolagem horizontal.                                                                                 |
 | RF-11 Acessibilidade | Ver [Acessibilidade e segurança](#acessibilidade-e-segurança).                                                                       |
 
 **Diferenciais (RF-12):**
@@ -105,7 +107,7 @@ Não há segredos no projeto e todos os dados são fictícios.
 
 ### `/menu-html-js`
 
-Atende a seção 6 da spec: cardápio carregado de `data/cardapio.json` com validação de cada item, busca com debounce, filtro por categoria, pedido com quantidade e total, e mensagens para lista vazia, erro e indisponibilidade. Como diferenciais, tem pedido salvo no `localStorage`, favoritos, "Mais pedidos" e CSP via `<meta>`.
+Atende a seção 6 da spec: cardápio carregado de `data/cardapio.json` com validação de cada item, busca com debounce, filtro por categoria, pedido com quantidade e total, e mensagens para lista vazia, erro e indisponibilidade. Como diferenciais, tem pedido salvo no `localStorage`, "Desfazer" ao remover itens, favoritos, "Mais pedidos" e CSP via `<meta>`.
 
 ## Decisões de UX/UI
 
@@ -115,6 +117,7 @@ Atende a seção 6 da spec: cardápio carregado de `data/cardapio.json` com vali
 - **Cabeçalho fixo:** carrinho, pedidos e favoritos ficam sempre a um toque.
 - **Adicionar vira seletor de quantidade** no mesmo lugar, com lixeira na quantidade 1.
 - **Preços com `tabular-nums`**, para os valores não "pularem" quando o total muda.
+- **"Desfazer" em vez de confirmação:** remover um item ou limpar o carrinho é imediato, e uma faixa permite desfazer por 5 segundos. Menos cliques que um "Tem certeza?" e o engano tem volta.
 - **"Pedir de novo" usa o preço atual**, enquanto o histórico mostra o que foi pago.
 
 ## Arquitetura
@@ -168,12 +171,33 @@ Sem biblioteca de UI: componentes próprios com CSS Modules e custom properties.
 - Navegação completa por teclado; modais com `<dialog>` nativo, que prende e devolve o foco.
 - Status anunciados por `aria-live`; imagens com `alt`, `width`/`height` e `loading="lazy"`.
 - Nenhum `dangerouslySetInnerHTML` nem `innerHTML` com dados; elementos criados com `textContent` no JS puro.
-- Toda resposta da API e leitura do `localStorage` é validada; dado inválido é descartado.
+- Toda resposta da API e leitura do `localStorage` é validada, inclusive as regras do carrinho (um item por produto, quantidade dentro do estoque); dado inválido é descartado. UF só aceita as 27 siglas, no formulário e no mock.
 - O front nunca define preço nem total. A página HTML tem Content Security Policy restritiva.
+
+## Desempenho (Lighthouse)
+
+Build de produção, Lighthouse 12, mediana de 3 execuções. "Mobile" simula um celular intermediário em 4G lento.
+
+| Entrega               | Desempenho | Acessibilidade | Boas práticas | SEO |
+| --------------------- | :--------: | :------------: | :-----------: | :-: |
+| React — mobile        |     82     |      100       |      100      | 100 |
+| React — desktop       |     95     |      100       |      100      | 100 |
+| HTML/CSS/JS — mobile  |     96     |      100       |      100      | 100 |
+| HTML/CSS/JS — desktop |    100     |      100       |      100      | 100 |
+
+O que foi feito a partir da auditoria:
+
+- **Imagens:** cada foto tem uma versão de 320 px. Com `srcset`/`sizes`, miniaturas e cards do celular baixam a menor e o desktop usa a de 640 px.
+- **Foto da capa** com `preload` e `fetchpriority="high"`, por ser o maior elemento da tela.
+- **Layout estável (CLS 0)** no HTML: chips, "Mais pedidos" e contador têm espaço reservado antes do JSON chegar.
+- **Rotas de checkout e pedidos** carregadas sob demanda.
+- **`meta description`** nas duas entregas.
+
+No React mobile, o que ainda pesa é o mock: o app só abre depois que o service worker do MSW sobe, e esse código não existiria com a API real.
 
 ## Testes
 
-**86 testes** (Vitest + React Testing Library), além de ESLint, TypeScript e Prettier sem avisos. Cobrem regras puras (carrinho, filtros, ranking, "pedir de novo", formatação), a camada de API (timeout, cancelamento, erros) e os fluxos de tela: catálogo, carrinho, checkout, histórico e comprovante.
+**100 testes** (Vitest + React Testing Library), além de ESLint, TypeScript em modo `strict` e Prettier sem avisos. Cobrem regras puras (carrinho, filtros, ranking, "pedir de novo", formatação), a camada de API (timeout, cancelamento, erros), o mock (estoque, persistência) e os fluxos de tela: catálogo, carrinho (incluindo "Desfazer"), checkout (incluindo o carrinho travado durante o envio), histórico, comprovante e página não encontrada.
 
 ## Limitações
 
