@@ -48,6 +48,9 @@ export async function request<S extends z.ZodType>(
   schema: S,
   { method = 'GET', body, signal, timeoutMs = DEFAULT_TIMEOUT_MS }: RequestOptions = {},
 ): Promise<z.infer<S>> {
+  // O listener de 'abort' abaixo nao dispara para um sinal que ja chegou cancelado
+  if (signal?.aborted) throw new ApiError('aborted')
+
   // Controller proprio para distinguir timeout de cancelamento feito por quem chamou.
   const controller = new AbortController()
   let timedOut = false

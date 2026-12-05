@@ -62,6 +62,18 @@ describe('request', () => {
     expect((await catchError(pending)).kind).toBe('aborted')
   })
 
+  it('não faz a requisição com um sinal já cancelado', async () => {
+    const chamada = vi.fn(() => HttpResponse.json({ ok: true }))
+    server.use(http.get(URL, chamada))
+    const controller = new AbortController()
+    controller.abort()
+
+    expect(
+      (await catchError(request('/api/teste', schema, { signal: controller.signal }))).kind,
+    ).toBe('aborted')
+    expect(chamada).not.toHaveBeenCalled()
+  })
+
   it('trata falha de rede', async () => {
     server.use(http.get(URL, () => HttpResponse.error()))
     expect((await catchError(request('/api/teste', schema))).kind).toBe('network')

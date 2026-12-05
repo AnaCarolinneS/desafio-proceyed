@@ -21,6 +21,17 @@ describe('useApi', () => {
     expect(result.current.state.status).toBe('idle')
   })
 
+  it('volta para idle quando a busca deixa de valer', async () => {
+    const fetcher = vi.fn().mockResolvedValue(['pedido'])
+    const { result, rerender } = renderHook(({ f }) => useApi(f), {
+      initialProps: { f: fetcher as typeof fetcher | null },
+    })
+    await waitFor(() => expect(result.current.state.status).toBe('success'))
+
+    rerender({ f: null })
+    expect(result.current.state.status).toBe('idle')
+  })
+
   it('expõe o erro e permite tentar de novo', async () => {
     const fetcher = vi
       .fn<(signal: AbortSignal) => Promise<string[]>>()
