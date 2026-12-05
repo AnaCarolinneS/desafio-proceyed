@@ -176,13 +176,13 @@ Sem biblioteca de UI: componentes próprios com CSS Modules e custom properties.
 
 ## Desempenho (Lighthouse)
 
-Build de produção, Lighthouse 12, mediana de 3 execuções. "Mobile" simula um celular intermediário em 4G lento.
+Site publicado no GitHub Pages, Lighthouse 12, mediana de 3 execuções. "Mobile" simula um celular intermediário em 4G lento.
 
 | Entrega               | Desempenho | Acessibilidade | Boas práticas | SEO |
 | --------------------- | :--------: | :------------: | :-----------: | :-: |
-| React — mobile        |     82     |      100       |      100      | 100 |
-| React — desktop       |     95     |      100       |      100      | 100 |
-| HTML/CSS/JS — mobile  |     96     |      100       |      100      | 100 |
+| React — mobile        |     93     |      100       |      100      | 100 |
+| React — desktop       |    100     |      100       |      100      | 100 |
+| HTML/CSS/JS — mobile  |    100     |      100       |      100      | 100 |
 | HTML/CSS/JS — desktop |    100     |      100       |      100      | 100 |
 
 O que foi feito a partir da auditoria:
@@ -193,7 +193,7 @@ O que foi feito a partir da auditoria:
 - **Rotas de checkout e pedidos** carregadas sob demanda.
 - **`meta description`** nas duas entregas.
 
-No React mobile, o que ainda pesa é o mock: o app só abre depois que o service worker do MSW sobe, e esse código não existiria com a API real.
+Antes dessas mudanças, o React mobile marcava 63 em desempenho e 91 em SEO. O que ainda pesa no celular é o mock: o app só abre depois que o service worker do MSW sobe, e esse código não existiria com a API real.
 
 ## Testes
 
