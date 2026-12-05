@@ -107,7 +107,7 @@ Não há segredos no projeto e todos os dados são fictícios.
 
 ### `/menu-html-js`
 
-Atende a seção 6 da spec: cardápio carregado de `data/cardapio.json` com validação de cada item, busca com debounce, filtro por categoria, pedido com quantidade e total, e mensagens para lista vazia, erro e indisponibilidade. Como diferenciais, tem pedido salvo no `localStorage`, "Desfazer" ao remover itens, favoritos, "Mais pedidos" e CSP via `<meta>`.
+Atende a seção 6 da spec: cardápio carregado de `data/cardapio.json` com validação de cada item, busca com debounce, filtro por categoria, pedido com quantidade e total, e mensagens para lista vazia, erro e indisponibilidade. Como diferenciais, tem pedido salvo no `localStorage`, "Desfazer" ao remover itens, favoritos, "Mais pedidos" e CSP via `<meta>`. O visual segue o do React: mesmo cabeçalho, chips, cards (o "Adicionar" vira contador depois do primeiro toque) e painel do pedido.
 
 ## Decisões de UX/UI
 
@@ -225,6 +225,10 @@ Geradas no Chrome em 360 px (celular), 768 px (tablet) e 1366 px (desktop).
 | -------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- |
 | ![Finalização](docs/prints/mobile-08-checkout.png) | ![Erros de validação](docs/prints/mobile-09-cadastro-validacao.png) | ![Comprovante](docs/prints/mobile-10-comprovante.png) | ![Histórico](docs/prints/mobile-11-historico.png) |
 
+| Desfazer remoção                                        | Página não encontrada                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------ |
+| ![Desfazer remoção](docs/prints/mobile-15-desfazer.png) | ![Página não encontrada](docs/prints/mobile-16-nao-encontrada.png) |
+
 ### Tablet e desktop — `/react-app`
 
 ![Tablet 768 px](docs/prints/tablet-768.png)
@@ -237,9 +241,9 @@ Geradas no Chrome em 360 px (celular), 768 px (tablet) e 1366 px (desktop).
 
 ### `/menu-html-js`
 
-| Celular                                           | Indisponível                                                     | Desktop com o pedido aberto                                |
-| ------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
-| ![Cardápio HTML](docs/prints/html-mobile-360.png) | ![Produto indisponível](docs/prints/html-mobile-360-estoque.png) | ![Pedido aberto](docs/prints/html-desktop-1366-pedido.png) |
+| Celular                                           | Indisponível                                                     | Desfazer remoção                                              | Desktop com o pedido aberto                                |
+| ------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
+| ![Cardápio HTML](docs/prints/html-mobile-360.png) | ![Produto indisponível](docs/prints/html-mobile-360-estoque.png) | ![Desfazer remoção](docs/prints/html-mobile-360-desfazer.png) | ![Pedido aberto](docs/prints/html-desktop-1366-pedido.png) |
 
 ## Uso de IA e licença
 
