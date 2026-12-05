@@ -5,7 +5,7 @@ import { filterProdutos, listCategorias } from './filters.js'
 import { el, icon } from './dom.js'
 import { plural } from './format.js'
 import {
-  addButtonState,
+  cardAction,
   renderCart,
   renderCartSummary,
   renderChips,
@@ -32,6 +32,7 @@ const ui = {
   announcer: $('[data-announcer]'),
   undo: $('[data-undo]'),
   summary: {
+    headerButton: $('[data-header-cart]'),
     headerCount: $('[data-cart-count]'),
     bar: $('[data-cart-bar]'),
     barCount: $('[data-cart-bar-count]'),
@@ -85,7 +86,7 @@ function renderCatalog() {
   const semFiltros = !state.busca && !state.categoria && !state.favoritos
   ui.top.hidden = !semFiltros || state.maisPedidos.length === 0
   if (!ui.top.hidden) {
-    renderMaisPedidos(ui.topList, state.maisPedidos, cart.quantidade)
+    renderMaisPedidos(ui.topList, state.maisPedidos)
     requestAnimationFrame(syncCarousel)
   }
 
@@ -112,15 +113,16 @@ function renderCatalog() {
   renderProdutos(ui.catalog, visiveis, cart.quantidade, favoritos.has)
 }
 
-// Atualiza so os botoes do produto afetado (card e faixa), sem redesenhar a lista:
-// mantem foco e rolagem.
-function syncAddButton(produto) {
-  const estado = addButtonState(produto, cart.quantidade(produto.id))
-  for (const button of document.querySelectorAll(`[data-add="${produto.id}"]`)) {
-    button.setAttribute('aria-label', estado.ariaLabel)
-    button.setAttribute('aria-disabled', String(estado.disabled))
-    button.querySelector('span').textContent = estado.label
-  }
+// Troca so o controle do card afetado, sem redesenhar a lista: mantem a rolagem.
+// foco: qual botao recebe o foco depois da troca, para o teclado nao cair no <body>.
+function syncCardAction(produto, foco = null) {
+  const atual = ui.catalog.querySelector(`[data-card="${produto.id}"] .card-action`)
+  if (!atual) return
+  const novo = cardAction(produto, cart.quantidade(produto.id))
+  atual.replaceWith(novo)
+  if (!foco) return
+  const alvo = novo.matches('[data-add]') ? novo : novo.querySelector(`[data-step="${foco}"]`)
+  alvo?.focus()
 }
 
 // No celular a faixa rola na horizontal: as setas e o degrade mostram que ha mais
@@ -188,10 +190,9 @@ function debounce(fn, ms) {
 function onAddClick(event) {
   const add = event.target.closest('[data-add]')
   if (!add) return false
-  if (add.getAttribute('aria-disabled') === 'true') return true
   const produto = state.produtos.find((p) => p.id === Number(add.dataset.add))
   if (produto && cart.add(produto.id)) {
-    syncAddButton(produto)
+    syncCardAction(produto, '1')
     announce(
       `${produto.nome} adicionado. ${plural(cart.quantidade(produto.id), 'unidade', 'unidades')} no pedido.`,
     )
@@ -239,7 +240,11 @@ function bindEvents() {
   })
 
   ui.top.addEventListener('click', (event) => {
-    if (onAddClick(event)) return
+    const ver = event.target.closest('[data-ver]')
+    if (ver) {
+      verProduto(Number(ver.dataset.ver))
+      return
+    }
     const seta = event.target.closest('[data-scroll]')
     const list = ui.topList.firstElementChild
     if (seta && list) {
@@ -252,6 +257,7 @@ function bindEvents() {
   // scroll nao borbulha: a captura pega a rolagem da lista, que e recriada a cada render
   ui.catalog.addEventListener('animationend', (event) => {
     event.target.closest('.favorite')?.classList.remove('is-liked')
+    if (event.target.matches('.card')) event.target.classList.remove('is-destaque')
   })
   ui.top.addEventListener('scroll', syncCarousel, true)
   window.addEventListener('resize', syncCarousel)
@@ -260,6 +266,21 @@ function bindEvents() {
   // Delegacao: um listener para todos os cards, inclusive os recriados ao filtrar.
   ui.catalog.addEventListener('click', (event) => {
     if (onAddClick(event)) return
+
+    const step = event.target.closest('[data-step]')
+    if (step) {
+      if (step.getAttribute('aria-disabled') === 'true') return
+      const produto = state.produtos.find((p) => p.id === Number(step.dataset.id))
+      const quantidade = cart.quantidade(produto.id) + Number(step.dataset.step)
+      cart.set(produto.id, quantidade)
+      syncCardAction(produto, step.dataset.step)
+      announce(
+        quantidade === 0
+          ? `${produto.nome} saiu do pedido.`
+          : `${plural(quantidade, 'unidade', 'unidades')} de ${produto.nome} no pedido.`,
+      )
+      return
+    }
 
     const favorito = event.target.closest('[data-favorito]')
     if (favorito) {
@@ -297,7 +318,7 @@ function bindEvents() {
       const removeu = cart.quantidade(id) + Number(step.dataset.step) === 0
       const antes = cart.snapshot()
       cart.set(id, cart.quantidade(id) + Number(step.dataset.step))
-      syncAddButton(produto)
+      syncCardAction(produto)
       if (removeu) {
         showUndo(`${produto.nome} saiu do pedido.`, antes)
         $('#pedido-titulo').focus()
@@ -310,7 +331,7 @@ function bindEvents() {
     if (event.target.closest('[data-action="clear-cart"]')) {
       const antes = cart.snapshot()
       cart.clear()
-      state.produtos.forEach(syncAddButton)
+      state.produtos.forEach((produto) => syncCardAction(produto))
       showUndo('Pedido limpo.', antes)
       $('#pedido-titulo').focus()
     }
@@ -319,10 +340,25 @@ function bindEvents() {
   ui.undo.addEventListener('click', (event) => {
     if (!event.target.closest('[data-undo-action]') || !desfazer) return
     cart.restore(desfazer.snapshot)
-    state.produtos.forEach(syncAddButton)
+    state.produtos.forEach((produto) => syncCardAction(produto))
     hideUndo()
     $('#pedido-titulo').focus()
   })
+}
+
+const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+// A faixa so aparece sem filtros, entao o card do prato sempre esta na lista.
+function verProduto(id) {
+  const card = ui.catalog.querySelector(`[data-card="${id}"]`)
+  if (!card) return
+  card.scrollIntoView({ block: 'center', behavior: reduzirMovimento.matches ? 'auto' : 'smooth' })
+  // Foco no Adicionar: quem chegou pelo teclado ja pode pedir com Enter
+  const alvo = card.querySelector('[data-add]') ?? card.querySelector('[data-favorito]')
+  alvo?.focus({ preventScroll: true })
+  card.classList.remove('is-destaque')
+  void card.offsetWidth
+  card.classList.add('is-destaque')
 }
 
 function clearFilters() {

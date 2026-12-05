@@ -4,7 +4,7 @@ import { formatCurrency, plural } from './format.js'
 
 const LOW_STOCK = 5
 
-// "Favoritos" fica no mesmo grupo das categorias: escolher um desmarca o outro.
+// "Favoritos" fica no mesmo grupo das categorias, no fim: escolher um desmarca o outro.
 export function renderChips(container, categorias, { categoria, favoritos }) {
   const opcoes = [{ value: '', label: 'Todas' }, ...categorias.map((c) => ({ value: c, label: c }))]
   const chips = opcoes.map(({ value, label }) =>
@@ -15,9 +15,7 @@ export function renderChips(container, categorias, { categoria, favoritos }) {
       dataset: { categoria: value },
     }),
   )
-  chips.splice(
-    1,
-    0,
+  chips.push(
     el(
       'button',
       {
@@ -69,15 +67,23 @@ function productImage(produto, { className = 'card-media', decorative = false } 
   return img
 }
 
-export function addButtonState(produto, noPedido) {
-  const noLimite = noPedido >= produto.estoque
-  return {
-    label: noLimite ? 'Limite do estoque' : 'Adicionar',
-    ariaLabel: noLimite
-      ? `${produto.nome}: todo o estoque já está no pedido`
-      : `Adicionar ${produto.nome} ao pedido`,
-    disabled: noLimite,
+// Como no React: "Adicionar" ate o prato entrar no pedido; depois o stepper ocupa o
+// mesmo lugar, para mudar a quantidade sem abrir o pedido.
+export function cardAction(produto, noPedido) {
+  if (noPedido > 0) {
+    const controle = stepper(produto, noPedido)
+    controle.classList.add('card-action')
+    return controle
   }
+  return el(
+    'button',
+    {
+      className: 'button card-action',
+      attrs: { type: 'button', 'aria-label': `Adicionar ${produto.nome} ao pedido` },
+      dataset: { add: produto.id },
+    },
+    [icon('plus'), el('span', { text: 'Adicionar' })],
+  )
 }
 
 function productCard(produto, noPedido, favorito) {
@@ -96,38 +102,30 @@ function productCard(produto, noPedido, favorito) {
   } else {
     if (produto.estoque <= LOW_STOCK) {
       footer.append(
-        el('span', { className: 'badge is-warning card-stock', text: `Restam ${produto.estoque}` }),
+        el('span', { className: 'badge is-warning card-stock' }, [
+          icon('hourglass'),
+          el('span', { text: 'Últimas unidades' }),
+        ]),
       )
     }
-    const estado = addButtonState(produto, noPedido)
-    footer.append(
-      el(
-        'button',
-        {
-          className: 'button',
-          attrs: {
-            type: 'button',
-            'aria-label': estado.ariaLabel,
-            'aria-disabled': estado.disabled,
-          },
-          dataset: { add: produto.id },
-        },
-        [icon('plus'), el('span', { text: estado.label })],
-      ),
-    )
+    footer.append(cardAction(produto, noPedido))
   }
 
   return el('li', {}, [
-    el('article', { className: disponivel ? 'card' : 'card is-unavailable' }, [
-      favoriteButton(produto, favorito),
-      el('div', { className: 'card-body' }, [
-        el('span', { className: 'card-category', text: produto.categoria }),
-        el('h2', { className: 'card-name', text: produto.nome }),
-        el('p', { className: 'card-description', text: produto.descricao }),
-      ]),
-      productImage(produto),
-      footer,
-    ]),
+    el(
+      'article',
+      { className: disponivel ? 'card' : 'card is-unavailable', dataset: { card: produto.id } },
+      [
+        favoriteButton(produto, favorito),
+        el('div', { className: 'card-body' }, [
+          el('span', { className: 'card-category', text: produto.categoria }),
+          el('h2', { className: 'card-name', text: produto.nome }),
+          el('p', { className: 'card-description', text: produto.descricao }),
+        ]),
+        productImage(produto),
+        footer,
+      ],
+    ),
   ])
 }
 
@@ -141,38 +139,31 @@ export function renderProdutos(container, produtos, quantidadeNoPedido, isFavori
   container.replaceChildren(lista)
 }
 
-export function renderMaisPedidos(container, produtos, quantidadeNoPedido) {
+// Sem a tela de detalhe do React, o card leva ate o prato na lista, onde fica o Adicionar.
+export function renderMaisPedidos(container, produtos) {
   const lista = el(
     'ol',
     { className: 'top-list' },
-    produtos.map((produto, index) => {
-      const estado = addButtonState(produto, quantidadeNoPedido(produto.id))
-      return el('li', { className: 'top-item' }, [
-        productImage(produto, { className: 'top-thumb', decorative: true }),
-        el('span', { className: 'top-info' }, [
-          el('span', {
-            className: 'top-rank',
-            text: `${index + 1}º`,
-            attrs: { 'aria-hidden': 'true' },
-          }),
-          el('span', { className: 'top-name', text: produto.nome }),
-          el('span', { className: 'price', text: formatCurrency(produto.preco) }),
-        ]),
+    produtos.map((produto, index) =>
+      el('li', {}, [
         el(
           'button',
-          {
-            className: 'button top-add',
-            attrs: {
-              type: 'button',
-              'aria-label': estado.ariaLabel,
-              'aria-disabled': estado.disabled,
-            },
-            dataset: { add: produto.id },
-          },
-          [icon('plus'), el('span', { className: 'visually-hidden', text: estado.label })],
+          { className: 'top-item', attrs: { type: 'button' }, dataset: { ver: produto.id } },
+          [
+            productImage(produto, { className: 'top-thumb', decorative: true }),
+            el('span', { className: 'top-info' }, [
+              el('span', {
+                className: 'top-rank',
+                text: `${index + 1}º`,
+                attrs: { 'aria-hidden': 'true' },
+              }),
+              el('span', { className: 'top-name', text: produto.nome }),
+              el('span', { className: 'top-price', text: formatCurrency(produto.preco) }),
+            ]),
+          ],
         ),
-      ])
-    }),
+      ]),
+    ),
   )
   container.replaceChildren(lista)
 }
@@ -270,16 +261,15 @@ export function renderCart(container, cart) {
 
   container.replaceChildren(
     lista,
+    el(
+      'button',
+      { className: 'order-clear', attrs: { type: 'button' }, dataset: { action: 'clear-cart' } },
+      [icon('trash'), el('span', { text: 'Limpar pedido' })],
+    ),
     el('p', { className: 'order-total' }, [
       el('span', { text: 'Total' }),
       el('span', { text: formatCurrency(cart.total()) }),
     ]),
-    el('button', {
-      className: 'button is-secondary',
-      text: 'Limpar pedido',
-      attrs: { type: 'button' },
-      dataset: { action: 'clear-cart' },
-    }),
   )
 }
 
@@ -291,10 +281,15 @@ function bump(node) {
   node.classList.add('is-bumping')
 }
 
-export function renderCartSummary({ headerCount, bar, barCount, barTotal }, cart) {
+export function renderCartSummary({ headerButton, headerCount, bar, barCount, barTotal }, cart) {
   const count = cart.count()
   if (headerCount.textContent !== String(count) && count > 0) bump(headerCount)
   headerCount.textContent = String(count)
+  headerCount.hidden = count === 0
+  headerButton.setAttribute(
+    'aria-label',
+    count === 0 ? 'Pedido vazio' : `Pedido, ${plural(count, 'item', 'itens')}`,
+  )
   bar.hidden = count === 0
   barCount.textContent = plural(count, 'item', 'itens')
   barTotal.textContent = formatCurrency(cart.total())
